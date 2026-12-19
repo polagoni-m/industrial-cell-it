@@ -1,0 +1,63 @@
+# OpenPLC Modbus master configuration (same format the OpenPLC web UI writes
+# for "Slave Devices"). The entrypoint fills in the @...@ fields.
+#
+# device0 = plant remote I/O node (Python simulator)
+#   discrete inputs 0..15  -> %IX100.0 .. %IX101.7
+#   coils           0..7   <- %QX100.0 .. %QX100.7
+#   input registers 0..3   -> %IW100 .. %IW103
+#   holding regs    0..1   <- %QW100 .. %QW101
+# device1 = robot controller Modbus server (URSim simulator)
+#   discrete inputs 16..23 -> %IX102.0 .. %IX102.7   (robot DO0..7)
+#   holding read  131..135 -> %IW104 .. %IW108        (robot -> PLC)
+#   holding regs  128..130 <- %QW102 .. %QW104        (PLC -> robot)
+Num_Devices = "2"
+Polling_Period = "@POLL_MS@"
+Timeout = "@TIMEOUT_MS@"
+
+# ------------
+#   DEVICE 0
+# ------------
+device0.name = "plant_io"
+device0.slave_id = "1"
+device0.protocol = "TCP"
+device0.address = "@PLANT_IP@"
+device0.IP_Port = "@PLANT_PORT@"
+device0.RTU_Baud_Rate = "115200"
+device0.RTU_Parity = "None"
+device0.RTU_Data_Bits = "8"
+device0.RTU_Stop_Bits = "1"
+device0.RTU_TX_Pause = "0"
+device0.Discrete_Inputs_Start = "0"
+device0.Discrete_Inputs_Size = "16"
+device0.Coils_Start = "0"
+device0.Coils_Size = "8"
+device0.Input_Registers_Start = "0"
+device0.Input_Registers_Size = "4"
+device0.Holding_Registers_Read_Start = "0"
+device0.Holding_Registers_Read_Size = "0"
+device0.Holding_Registers_Start = "0"
+device0.Holding_Registers_Size = "2"
+
+# ------------
+#   DEVICE 1
+# ------------
+device1.name = "robot"
+device1.slave_id = "1"
+device1.protocol = "TCP"
+device1.address = "@ROBOT_IP@"
+device1.IP_Port = "@ROBOT_PORT@"
+device1.RTU_Baud_Rate = "115200"
+device1.RTU_Parity = "None"
+device1.RTU_Data_Bits = "8"
+device1.RTU_Stop_Bits = "1"
+device1.RTU_TX_Pause = "0"
+device1.Discrete_Inputs_Start = "16"
+device1.Discrete_Inputs_Size = "8"
+device1.Coils_Start = "0"
+device1.Coils_Size = "0"
+device1.Input_Registers_Start = "0"
+device1.Input_Registers_Size = "0"
+device1.Holding_Registers_Read_Start = "131"
+device1.Holding_Registers_Read_Size = "5"
+device1.Holding_Registers_Start = "128"
+device1.Holding_Registers_Size = "3"

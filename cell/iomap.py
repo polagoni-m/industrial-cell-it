@@ -10,7 +10,9 @@ Three Modbus maps meet in the PLC:
   outputs (DO0 = gripper);
 * the PLC's own Modbus TCP server (%MW words, holding register 1024 + n),
   which the Level-3 side reaches only through the allow-list gateway and
-  which the OPC UA server reads.
+  which the OPC UA server reads; %MW40..47 are the EtherNet/IP drive bridge
+  (cell/enip/drive.py), written and read by the scanner in the PLC's network
+  namespace.
 
 OpenPLC maps slave-device tables sequentially from %IX100.0 / %QX100.0 /
 %IW100 / %QW100 across devices (modbus_master.cpp): per device the discrete
@@ -24,6 +26,8 @@ plc/st/*.st, plc/mbconfig.cfg.in and the URScript program.
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+from cell.enip.drive import MW_EIP_VARS
 
 MW_BASE = 1024  # holding register address of %MW0 on the OpenPLC Modbus server
 
@@ -190,6 +194,7 @@ ALARM_BITS = {
     9: "FEEDER_EMPTY",
     10: "PICK_FAILED",
     11: "IO_COMM_LOST",
+    12: "ENIP_COMM_LOST",
 }
 ALARM_BY_NAME = {v: k for k, v in ALARM_BITS.items()}
 
@@ -223,6 +228,8 @@ MW_VARS = {
     MW_RCP_CHECKSUM: "H_RcpChecksum",
     MW_RCP_REQ: "H_RcpReq",
 }
+# EtherNet/IP drive bridge words %MW40..47 (map in cell/enip/drive.py)
+MW_VARS.update(MW_EIP_VARS)
 
 
 def mw(n: int) -> int:

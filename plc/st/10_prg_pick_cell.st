@@ -19,6 +19,16 @@
        alarm, and NOT while the robot is in the pick zone (robot steps 10..30)
      - robot permit (register 130) = E-stop OK AND guard closed AND no latched
        E-stop/guard alarm; the robot program aborts its motion when it drops
+     - conveyor runs and the cell starts only while the EtherNet/IP drive link
+       is healthy (scanner connection running, scanner heartbeat and drive
+       update counter moving) and the drive reports READY; losing the link
+       while running latches ENIP_COMM_LOST (cell FAULTED, conveyor off)
+
+   EtherNet/IP conveyor drive M1 (%MW40..47): the PLC writes the drive
+   command words, the EtherNet/IP scanner (cell/enip/scanner.py, in the PLC's
+   network namespace) sends them to the drive as Class 1 O->T data and writes
+   the drive's T->O status back. The hardwired run output Q_M1Run stays on the
+   remote I/O as the drive enable.
 
    NOT safety-rated: in a real cell the E-stop removes drive and robot power
    through a safety relay / safety PLC; the PLC only monitors it.
@@ -107,6 +117,15 @@ PROGRAM PRG_PickCell
     H_RcpWo         AT %MW35 : INT;
     H_RcpChecksum   AT %MW36 : WORD;
     H_RcpReq        AT %MW37 : INT;
+    (* EtherNet/IP conveyor drive, bridged by the scanner *)
+    H_EipCtl        AT %MW40 : WORD;   (* -> drive: bit0 run, bit1 fault reset *)
+    H_EipSpeedRef   AT %MW41 : INT;    (* -> drive: speed reference, mm/s     *)
+    H_EipStatus     AT %MW42 : WORD;   (* <- drive status word (bit0 READY)   *)
+    H_EipSpeedAct   AT %MW43 : INT;    (* <- drive actual speed, mm/s         *)
+    H_EipConn       AT %MW44 : INT;    (* <- scanner: 1 = I/O connection runs *)
+    H_EipScanHb     AT %MW45 : INT;    (* <- scanner heartbeat                *)
+    H_EipDriveCnt   AT %MW46 : INT;    (* <- drive status update counter      *)
+    H_EipFault      AT %MW47 : INT;    (* <- drive fault code                 *)
   END_VAR
 
   VAR
@@ -144,7 +163,7 @@ PROGRAM PRG_PickCell
     AlmWarn      : WORD;
     AlmNewEdge   : BOOL;
     PrevLatched  : WORD := WORD#0;
-    TripMask     : WORD := WORD#16#0CFF;  (* bits 0..7, 10, 11 latch *)
+    TripMask     : WORD := WORD#16#1CFF;  (* bits 0..7, 10, 11, 12 latch *)
     (* recipe check *)
     SumD         : DINT;
     Chk          : WORD;
@@ -168,6 +187,13 @@ PROGRAM PRG_PickCell
     wdIo         : FB_Watchdog;
     wdRobot      : FB_Watchdog;
     w            : WORD;
+    (* EtherNet/IP drive link *)
+    wdEipScan    : FB_Watchdog;
+    wdEipDrive   : FB_Watchdog;
+    tpEipReset   : TP;
+    EipLost      : BOOL;
+    EipReady     : BOOL;
+    Active       : BOOL;
   END_VAR
 
   (* ================================================== 1. inputs, clocks *)
@@ -186,6 +212,12 @@ PROGRAM PRG_PickCell
   rtRbToBin(CLK := I_RbStep >= 40 AND I_RbStep < 99);
   wdIo(Value := I_IoHeartbeat, Timeout := T#1s);
   wdRobot(Value := I_RbHeartbeat, Timeout := T#1s);
+  (* EtherNet/IP drive link: the scanner reports the I/O connection running,
+     and both the scanner heartbeat and the drive's own update counter move *)
+  wdEipScan(Value := H_EipScanHb, Timeout := T#500ms);
+  wdEipDrive(Value := H_EipDriveCnt, Timeout := T#500ms);
+  EipLost := H_EipConn <> 1 OR wdEipScan.Lost OR wdEipDrive.Lost;
+  EipReady := NOT EipLost AND (H_EipStatus AND WORD#1) <> WORD#0;
 
   (* ================================================== 2. commands, recipe *)
   CmdStart := (H_Cmd AND WORD#1) <> WORD#0 OR rtPbStart.Q;
@@ -253,11 +285,16 @@ PROGRAM PRG_PickCell
      stale abort status from before a recovery command was issued *)
   AlmCond := F_SetBit(AlmCond, 7, I_RbStatus = 4 AND I_RbAckSeq = CmdSeq AND (RbSeq = 20 OR RbSeq = 52));
   AlmCond := F_SetBit(AlmCond, 11, wdIo.Lost);
+  (* drive link lost while the cell is active trips; once latched the
+     condition holds until the link is back, so reset cannot clear it early *)
+  Active := State = 1 OR State = 2 OR State = 3;
+  AlmCond := F_SetBit(AlmCond, 12, EipLost AND (Active OR F_GetBit(AlmLatched, 12)));
   (* PICK_FAILED (bit 10) is raised by the robot sequence *)
 
   AlmWarn := WORD#0;
   AlmWarn := F_SetBit(AlmWarn, 8, H_RecipeStatus >= 2);
   AlmWarn := F_SetBit(AlmWarn, 9, NOT I_FeederAvail AND CvStep = 10 AND (State = 2));
+  AlmWarn := F_SetBit(AlmWarn, 12, EipLost AND NOT Active);
 
   (* no trips until the remote I/O has been polled for a while after start *)
   tonBoot(IN := TRUE, PT := T#3s);
@@ -276,7 +313,7 @@ PROGRAM PRG_PickCell
   tpHorn(IN := rtNewAlarm.Q, PT := T#2s);
 
   (* ================================================== 4. cell state machine *)
-  StartPermissive := RecipeOk AND I_EStopOk AND I_GuardClosed AND I_M1OlOk
+  StartPermissive := RecipeOk AND I_EStopOk AND I_GuardClosed AND I_M1OlOk AND EipReady
                      AND AlmLatched = WORD#0 AND H_Good + H_Scrap < RcpQty;
 
   IF F_GetBit(AlmLatched, 0) THEN
@@ -433,10 +470,19 @@ PROGRAM PRG_PickCell
   (* ================================================== 7. outputs *)
   Q_M1Run := (State = 2 OR State = 3) AND CvStep = 20 AND NOT I_PePick
              AND NOT RobotInPickZone AND I_EStopOk AND I_GuardClosed AND I_M1OlOk
-             AND AlmLatched = WORD#0;
+             AND EipReady AND AlmLatched = WORD#0;
   Q_FeederRel := CvStep = 15;
   Q_M1SpeedSp := RcpSpeed;
   Q_Spare1 := 0;
+
+  (* drive command over EtherNet/IP: run follows the hardwired enable, a reset
+     command sends a 500 ms fault-reset pulse, speed reference from the recipe *)
+  tpEipReset(IN := CmdReset, PT := T#500ms);
+  w := WORD#0;
+  w := F_SetBit(w, 0, Q_M1Run);
+  w := F_SetBit(w, 1, tpEipReset.Q);
+  H_EipCtl := w;
+  H_EipSpeedRef := RcpSpeed;
 
   IF I_EStopOk AND I_GuardClosed AND NOT F_GetBit(AlmLatched, 0) AND NOT F_GetBit(AlmLatched, 1) THEN
     Q_RbPermit := 1;

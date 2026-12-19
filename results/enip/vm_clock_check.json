@@ -1,0 +1,11 @@
+{
+ "what": "clock rate of the WSL 2 VM that runs Docker, checked by hand right after the 10-minute I/O run",
+ "method": "python in the VM sleeps 60 s and prints time.monotonic() and time.time() deltas; the Windows host clock is read before and after the call",
+ "measured_at": "2026-12-19 13:52 UTC",
+ "vm_monotonic_s": 60.0,
+ "vm_realtime_s": 67.174,
+ "host_wall_s": 66.815,
+ "vm_clock_rate_vs_host": 0.898,
+ "pcap_clock_steps": {"count": 19, "each_s": "3.472 to 3.626", "total_s": 68.168, "period_s": "about 36", "missing_sequence_numbers": 0},
+ "consequence": "all timing in results/ is in the VM's own clock; at this rate a 10 ms RPI in the VM is about 11.1 ms of host wall time, and the realtime clock (tcpdump timestamps) is stepped forward every ~36 s to catch up"
+}

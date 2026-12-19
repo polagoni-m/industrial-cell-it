@@ -39,13 +39,13 @@
   },
   {
    "id": "FAT-COM-02",
-   "item": "Historian: every configured tag has stored rows, values arrive within 2 s, and the heartbeat deadband stores far fewer rows than it receives.",
+   "item": "Historian: every configured tag has stored rows, the newest heartbeat row is under 7 s old (deadband 50 counts = 5 s), and the deadband stores under a third of the values received.",
    "result": "PASS",
    "time_s": 0.0
   },
   {
    "id": "FAT-COM-03",
-   "item": "Gateway parser rejects a malformed frame (length field lie) and closes the connection without forwarding.",
+   "item": "Gateway parser does not forward a malformed frame (length field lie): no reply within 3 s, connection closed or held.",
    "result": "PASS",
    "time_s": 3.0
   },

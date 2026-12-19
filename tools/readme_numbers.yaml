@@ -1,4 +1,39 @@
 # Every number quoted in README.md's results section, with the committed
 # result file and JSON path it comes from. tests/unit/test_readme_numbers.py
 # formats each value and asserts the README contains it.
-numbers: []
+numbers:
+  - {file: results/fat/fat_summary.json, path: passed, fmt: "**{} / 26**"}
+  - {file: results/fat/fat_summary.json, path: items, fmt: "26 / {}**"}
+  - {file: results/order_run/run_summary.json, path: qty, fmt: "{}-part work order"}
+  - {file: results/order_run/run_summary.json, path: mes_good, fmt: "{} good"}
+  - {file: results/order_run/run_summary.json, path: mes_scrap, fmt: "{} scrap"}
+  - {file: results/order_run/run_summary.json, path: oee.oee, fmt: "OEE **{}**"}
+  - {file: results/order_run/run_summary.json, path: oee.availability, fmt: "A {}"}
+  - {file: results/order_run/run_summary.json, path: oee.performance, fmt: "P {}"}
+  - {file: results/order_run/run_summary.json, path: oee.quality, fmt: "Q {}"}
+  - {file: results/order_run/run_summary.json, path: place_interval_s.median, fmt: "median **{} s**"}
+  - {file: results/order_run/run_summary.json, path: throughput_parts_per_h_steady, fmt: "{} parts/h;"}
+  - {file: results/order_run/run_summary.json, path: throughput_parts_per_h_overall, fmt: "{} parts/h over the whole order"}
+  - {file: results/order_run/run_summary.json, path: disturbance.guard_open_s, fmt: "{:.0f} s guard stop"}
+  - {file: results/order_run/run_summary.json, path: part_cycle_s.median, fmt: "median {} s"}
+  - {file: results/fat/measurements.json, path: FAT-ES-03.median_ms, fmt: "median {:.1f} ms"}
+  - {file: results/fat/measurements.json, path: FAT-ES-03.max_ms, fmt: "max {:.1f} ms"}
+  - {file: results/fat/measurements.json, path: FAT-ES-01.estop_to_robot_stopped_ms_median, fmt: "median {} ms"}
+  - {file: results/fat/measurements.json, path: FAT-ES-01.estop_to_robot_stopped_ms_max, fmt: "max {} ms"}
+  - {file: results/fat/measurements.json, path: FAT-IO-01.median_ms, fmt: "| median {} ms |"}
+  - {file: results/fat/measurements.json, path: FAT-RB-02.command_to_timeout_s, fmt: "trips after {} s"}
+  - {file: results/fat/measurements.json, path: FAT-RB-03.stop_to_alarm_s, fmt: "{} s (1 s watchdog)"}
+  - {file: results/fat/measurements.json, path: FAT-SEC-01.audit_denies_total, fmt: "{} denied requests"}
+  - {file: results/fat/measurements.json, path: FAT-COM-01.n_points, fmt: "{} points per poll"}
+  - {file: results/fat/measurements.json, path: FAT-COM-01.rtt_ms, fmt: "round trip {} ms"}
+  - {file: results/security/reachability_matrix.json, path: flows_tested, fmt: "{} flows"}
+  - {file: results/security/reachability_matrix.json, path: open_measured, fmt: "{} open (all expected)"}
+  - {file: results/security/reachability_matrix.json, path: blocked_measured, fmt: "{} blocked"}
+  - {file: results/security/reachability_matrix.json, path: violations, fmt: "**{} violations**"}
+  - {file: results/historian/historian_bench.json, path: real.rows, fmt: "{} rows for 20 tags"}
+  - {file: results/historian/historian_bench.json, path: real.heartbeat_reduction, fmt: "({:.1%} reduction)"}
+  - {file: results/historian/historian_bench.json, path: synthetic.rows, fmt: "{:,}-row backfill"}
+  - {file: results/historian/historian_bench.json, path: synthetic.copy_rows_per_s, fmt: "COPY at {:,} rows/s"}
+  - {file: results/historian/historian_bench.json, path: synthetic_queries.downsample_1_tag_24h_1min.median_ms, fmt: "1-min buckets in {} ms"}
+  - {file: results/historian/historian_bench.json, path: synthetic_queries.latest_all_tags.median_ms, fmt: "{} ms with a LATERAL"}
+  - {file: results/historian/historian_bench.json, path: synthetic_queries.latest_all_tags_distinct_on.median_ms, fmt: "vs {} ms with"}

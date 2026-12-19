@@ -1,0 +1,14 @@
+{
+ "measured_at": "2026-12-19 03:06:14 UTC",
+ "flows_tested": 68,
+ "open_expected": 12,
+ "open_measured": 12,
+ "blocked_measured": 56,
+ "violations": 0,
+ "violation_rows": [],
+ "blocked_by": {
+  "refused": 0,
+  "timeout": 21,
+  "unreachable": 35
+ }
+}

@@ -1,0 +1,261 @@
+{
+ "zone": "ent",
+ "ts": 1797649574.5223045,
+ "rows": [
+  {
+   "service": "mes",
+   "zone": "ent",
+   "ip": "172.30.40.30",
+   "port": 8000,
+   "proto": "HTTP REST (MES API)",
+   "listen_from": [
+    "ent"
+   ],
+   "from": "ent",
+   "result": "open",
+   "ms": 2.57,
+   "reachable": true,
+   "expected": true
+  },
+  {
+   "service": "mes",
+   "zone": "ops",
+   "ip": "172.30.30.30",
+   "port": 8000,
+   "proto": "HTTP REST (MES API)",
+   "listen_from": [
+    "ent"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.52,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "postgres",
+   "zone": "ops",
+   "ip": "172.30.30.20",
+   "port": 5432,
+   "proto": "PostgreSQL (historian + MES DB)",
+   "listen_from": [
+    "ops"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1500.8,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "opcua",
+   "zone": "ops",
+   "ip": "172.30.30.10",
+   "port": 4840,
+   "proto": "OPC UA Basic256Sha256",
+   "listen_from": [
+    "ops"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.63,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "opcua",
+   "zone": "ctl",
+   "ip": "172.30.20.10",
+   "port": 4840,
+   "proto": "OPC UA Basic256Sha256",
+   "listen_from": [
+    "ops"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.5,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "gw",
+   "zone": "ops",
+   "ip": "172.30.30.11",
+   "port": 5020,
+   "proto": "Modbus TCP via allow-list gateway",
+   "listen_from": [
+    "ops"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1500.66,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "gw",
+   "zone": "ctl",
+   "ip": "172.30.20.11",
+   "port": 5020,
+   "proto": "Modbus TCP via allow-list gateway",
+   "listen_from": [
+    "ops"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.62,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "plc",
+   "zone": "ctl",
+   "ip": "172.30.20.2",
+   "port": 502,
+   "proto": "Modbus TCP server (%MW)",
+   "listen_from": [
+    "ctl"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.51,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "plc",
+   "zone": "ctl",
+   "ip": "172.30.20.2",
+   "port": 20000,
+   "proto": "DNP3 outstation",
+   "listen_from": [
+    "ctl"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1500.65,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "plc",
+   "zone": "fld",
+   "ip": "172.30.10.2",
+   "port": 502,
+   "proto": "Modbus TCP server (%MW)",
+   "listen_from": [
+    "ctl"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.68,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "plc",
+   "zone": "fld",
+   "ip": "172.30.10.2",
+   "port": 20000,
+   "proto": "DNP3 outstation",
+   "listen_from": [
+    "ctl"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.51,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "plant",
+   "zone": "fld",
+   "ip": "172.30.10.10",
+   "port": 502,
+   "proto": "Modbus TCP remote I/O",
+   "listen_from": [
+    "fld"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1500.53,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "plant",
+   "zone": "fld",
+   "ip": "172.30.10.10",
+   "port": 8000,
+   "proto": "plant sim control API (test only)",
+   "listen_from": [
+    "fld"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.56,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "ursim",
+   "zone": "fld",
+   "ip": "172.30.10.20",
+   "port": 502,
+   "proto": "robot Modbus server",
+   "listen_from": [
+    "fld"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.63,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "ursim",
+   "zone": "fld",
+   "ip": "172.30.10.20",
+   "port": 29999,
+   "proto": "robot dashboard server",
+   "listen_from": [
+    "fld"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1500.63,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "ursim",
+   "zone": "fld",
+   "ip": "172.30.10.20",
+   "port": 30002,
+   "proto": "robot secondary interface",
+   "listen_from": [
+    "fld"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.66,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "ursim",
+   "zone": "fld",
+   "ip": "172.30.10.20",
+   "port": 30004,
+   "proto": "robot RTDE",
+   "listen_from": [
+    "fld"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1500.96,
+   "reachable": false,
+   "expected": false
+  }
+ ]
+}

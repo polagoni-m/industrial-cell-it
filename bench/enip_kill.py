@@ -119,7 +119,9 @@ def main() -> None:
     assert plc.connect(wait_s=30)
     plant = httpx.Client(base_url=PLANT, timeout=10.0)
     rows = [one(i, plc, plant, sync) for i in range(1, a.repeats + 1)]
-    plc.command(iomap.CMD_STOP)
+    # leave an idle cell with empty part tracking: the last repeat stops with a part on the belt,
+    # and a later MES order (cell reset only) would otherwise wait for that part
+    clean_cell(plc, plant)
 
     def summ(k):
         v = [r[k] for r in rows if r[k] is not None]

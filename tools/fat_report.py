@@ -65,6 +65,7 @@ def main() -> None:
         "# Factory Acceptance Test report - simulated pick cell",
         "",
         "System under test: OpenPLC soft PLC (IEC 61131-3 ST) + Python plant simulator + URSim simulator (UR5e) "
+        "+ conveyor drive with an EtherNet/IP adapter (OpENer) and a Python EtherNet/IP scanner "
         "+ OPC UA server, Modbus allow-list gateway, PostgreSQL historian, MES, DNP3 master, all in Docker on one PC. "
         "This is a FAT of a simulation: no physical equipment was tested.",
         "",

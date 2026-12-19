@@ -20,7 +20,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Lint
         run: ruff check .
-      - name: Unit tests (I/O map vs ST/URScript, plant model, gateway, audit, DNP3 codec, OEE, zones, README numbers)
+      - name: Unit tests (I/O map vs ST/URScript, plant model, gateway, audit, DNP3 and EtherNet/IP codecs, OEE, zones, README numbers)
         run: python -m pytest tests/unit -v
       - name: Compose file is valid
         run: docker compose config -q

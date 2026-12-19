@@ -3,9 +3,9 @@
  "passed": 30,
  "failed": 0,
  "skipped": 0,
- "executed_at": "2026-12-19T13:13:02.677488+00:00",
- "duration_s": 304.7,
- "junit_sha256": "f5dca8a9e6478f490dafdc33c44388fa81bdbaca121705e91a636f8560f5cabb",
+ "executed_at": "2026-12-19T13:58:18.364403+00:00",
+ "duration_s": 303.3,
+ "junit_sha256": "2da4925efb091445001e8592c0310609b803b5774c1b5be5a7544f6ad232b1b4",
  "rows": [
   {
    "id": "FAT-AL-01",
@@ -59,7 +59,7 @@
    "id": "FAT-EIP-02",
    "item": "EtherNet/IP I/O exchange: with the cell running, the drive's consumed O->T data carries RUN and the recipe speed reference (450 mm/s), its T->O status (RUNNING, AT_REF, actual speed) reaches the PLC, the plant belt follows the drive, and no T->O packet is lost meanwhile.",
    "result": "PASS",
-   "time_s": 12.4
+   "time_s": 12.3
   },
   {
    "id": "FAT-EIP-03",
@@ -101,7 +101,7 @@
    "id": "FAT-IL-02",
    "item": "The conveyor never runs while the robot is in the pick zone (robot steps 10..30), sampled over a 4-part order.",
    "result": "PASS",
-   "time_s": 23.4
+   "time_s": 23.3
   },
   {
    "id": "FAT-IL-03",
@@ -113,7 +113,7 @@
    "id": "FAT-IO-01",
    "item": "Every plant digital input that can be driven from the field side reaches the PLC input image.",
    "result": "PASS",
-   "time_s": 2.4
+   "time_s": 2.3
   },
   {
    "id": "FAT-IO-02",
@@ -131,25 +131,25 @@
    "id": "FAT-IO-04",
    "item": "Analog: belt speed reference from the recipe reaches the drive and the measured speed returns to the PLC.",
    "result": "PASS",
-   "time_s": 8.2
+   "time_s": 7.1
   },
   {
    "id": "FAT-MES-01",
    "item": "Work order via the MES REST API: release downloads the recipe through the gateway, start runs the cell, the MES closes the order with counts matching the bins.",
    "result": "PASS",
-   "time_s": 23.2
+   "time_s": 23.1
   },
   {
    "id": "FAT-RB-01",
    "item": "Handshake: each part gets one command; parts passing inspection go to the good bin, failing parts to the reject bin.",
    "result": "PASS",
-   "time_s": 18.4
+   "time_s": 18.5
   },
   {
    "id": "FAT-RB-02",
    "item": "Robot too slow (speed slider at 5 %): ROBOT_TIMEOUT trips after the recipe pick timeout (5.0 s) while the heartbeat stays alive.",
    "result": "PASS",
-   "time_s": 12.2
+   "time_s": 12.1
   },
   {
    "id": "FAT-RB-03",
@@ -161,7 +161,7 @@
    "id": "FAT-RB-04",
    "item": "Guard opened while the robot carries a part: robot aborts, recovery drops the part in the reject bin, counts stay consistent.",
    "result": "PASS",
-   "time_s": 18.4
+   "time_s": 18.5
   },
   {
    "id": "FAT-SEC-01",

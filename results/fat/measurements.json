@@ -1,0 +1,276 @@
+{
+ "FAT-AL": {
+  "FAT-AL-01_M1_OVERLOAD_trip_ms": 23.4,
+  "FAT-AL-01_latched_after_reset_while_cause_present": true,
+  "FAT-AL-02_M1_NO_FEEDBACK_trip_ms": 1012.1,
+  "FAT-AL-02_latched_after_reset_while_cause_present": false,
+  "FAT-AL-03_IO_COMM_LOST_trip_ms": 1008.9,
+  "FAT-AL-03_latched_after_reset_while_cause_present": true
+ },
+ "FAT-AL-04": {
+  "final": "COMPLETE",
+  "good": 4,
+  "scrap": 0,
+  "warning_seen": true
+ },
+ "FAT-COM-01": {
+  "dnp3_guard_closed": false,
+  "dnp3_poll": 299,
+  "dnp3_recipe": 900,
+  "dnp3_state": 0,
+  "iin": "0x0208",
+  "n_points": 96,
+  "plc_recipe": 900,
+  "plc_state": 0,
+  "rtt_ms": 0.68
+ },
+ "FAT-COM-02": {
+  "heartbeat_lag_s": 5.38,
+  "heartbeat_received": 2726,
+  "heartbeat_stored": 48,
+  "tags": 20,
+  "tags_without_rows": 0
+ },
+ "FAT-COM-03": {
+  "response": "74696d656f7574"
+ },
+ "FAT-ES-01": {
+  "estop_to_conveyor_off_ms": [],
+  "estop_to_robot_stopped_ms_max": 203.0,
+  "estop_to_robot_stopped_ms_median": 192.6,
+  "runs": [
+   {
+    "estop_to_plc_estop_state_ms": 27.6,
+    "estop_to_robot_stopped_ms": 192.6,
+    "robot_status_after": 4,
+    "robot_step_at_press": 10,
+    "state_after": "ESTOP",
+    "tcp_speed_before_m_s": 0.231
+   },
+   {
+    "estop_to_plc_estop_state_ms": 21.2,
+    "estop_to_robot_stopped_ms": 191.8,
+    "robot_status_after": 4,
+    "robot_step_at_press": 10,
+    "state_after": "ESTOP",
+    "tcp_speed_before_m_s": 0.231
+   },
+   {
+    "estop_to_plc_estop_state_ms": 28.6,
+    "estop_to_robot_stopped_ms": 197.9,
+    "robot_status_after": 4,
+    "robot_step_at_press": 10,
+    "state_after": "ESTOP",
+    "tcp_speed_before_m_s": 0.225
+   },
+   {
+    "estop_to_plc_estop_state_ms": 29.8,
+    "estop_to_robot_stopped_ms": 191.9,
+    "robot_status_after": 4,
+    "robot_step_at_press": 10,
+    "state_after": "ESTOP",
+    "tcp_speed_before_m_s": 0.216
+   },
+   {
+    "estop_to_plc_estop_state_ms": 29.9,
+    "estop_to_robot_stopped_ms": 203.0,
+    "robot_status_after": 4,
+    "robot_step_at_press": 10,
+    "state_after": "ESTOP",
+    "tcp_speed_before_m_s": 0.21
+   }
+  ]
+ },
+ "FAT-ES-02": {
+  "bins": {
+   "dropped": 0,
+   "good": 4,
+   "good_defective": 0,
+   "reject": 0,
+   "reject_defective": 0
+  },
+  "final": "COMPLETE",
+  "good": 4,
+  "reset_refused_while_pressed": true,
+  "scrap": 0
+ },
+ "FAT-ES-03": {
+  "estop_to_run_output_off_ms": [
+   33.938,
+   37.311,
+   26.348,
+   31.526,
+   28.737
+  ],
+  "max_ms": 37.311,
+  "median_ms": 31.526
+ },
+ "FAT-IL-01": {
+  "conveyor_run": false,
+  "state_after_start": "IDLE"
+ },
+ "FAT-IL-02": {
+  "final_state": "COMPLETE",
+  "samples": 1648,
+  "samples_robot_in_zone": 589,
+  "violations": 0
+ },
+ "FAT-IL-03": {
+  "active_recipe_after": 902,
+  "results": {
+   "checksum": "REJECTED_CHECKSUM",
+   "range": "REJECTED_RANGE",
+   "valid": "ACCEPTED",
+   "while_running": "REJECTED_NOT_IDLE"
+  }
+ },
+ "FAT-IO-01": {
+  "field_to_plc_image_max_ms": {
+   "estop_ok": 16.7,
+   "feeder_avail": 16.3,
+   "guard_closed": 16.4,
+   "m1_ol_ok": 21.9,
+   "pb_stop": 26.9,
+   "pe_pick": 16.2
+  },
+  "max_ms": 26.9,
+  "median_ms": 16.4,
+  "points_checked": 8,
+  "samples": 16
+ },
+ "FAT-IO-02": {
+  "fault_to_red_lamp_ms": 46.6
+ },
+ "FAT-IO-03": {
+  "heartbeat_samples": [
+   420,
+   425
+  ],
+  "permit": 1,
+  "robot_status": 1
+ },
+ "FAT-IO-04": {
+  "plant_speed": 500.0,
+  "plc_speed": 500,
+  "speed_ref": 500
+ },
+ "FAT-MES-01": {
+  "bins": {
+   "dropped": 0,
+   "good": 4,
+   "good_defective": 0,
+   "reject": 1,
+   "reject_defective": 1
+  },
+  "good": 4,
+  "oee": {
+   "availability": 0.9881,
+   "down_s": 0.256,
+   "good": 4,
+   "ideal_cycle_s": 3.6,
+   "oee": 0.6694,
+   "performance": 0.8468,
+   "planned_s": 21.5133,
+   "quality": 0.8,
+   "run_s": 21.2572,
+   "scrap": 1,
+   "total": 5
+  },
+  "release_ms": 118.1,
+  "scrap": 1,
+  "second_release_status": 409,
+  "state": "COMPLETED"
+ },
+ "FAT-RB-01": {
+  "bins": {
+   "dropped": 0,
+   "good": 2,
+   "good_defective": 0,
+   "reject": 2,
+   "reject_defective": 2
+  },
+  "good": 2,
+  "last_cycle_ms": 7000,
+  "picks": 4,
+  "scrap": 2
+ },
+ "FAT-RB-02": {
+  "command_to_timeout_s": 4.97,
+  "heartbeat_lost": false,
+  "state": "FAULTED"
+ },
+ "FAT-RB-03": {
+  "bins": {
+   "dropped": 0,
+   "good": 3,
+   "good_defective": 0,
+   "reject": 0,
+   "reject_defective": 0
+  },
+  "final": "COMPLETE",
+  "good": 3,
+  "scrap": 0,
+  "stop_to_alarm_s": 1.106
+ },
+ "FAT-RB-04": {
+  "bins": {
+   "dropped": 0,
+   "good": 2,
+   "good_defective": 0,
+   "reject": 1,
+   "reject_defective": 0
+  },
+  "final": "COMPLETE",
+  "good": 2,
+  "part_held_at_abort": true,
+  "scrap": 1
+ },
+ "FAT-SEC-01": {
+  "allowed_read": true,
+  "audit_chain_ok": true,
+  "audit_denies_total": 25,
+  "audit_records": 7716,
+  "exception_codes": {
+   "force coil %QX100.0": 1,
+   "read %QW outputs": 2,
+   "read coils": 1,
+   "unit id 7": 2,
+   "write %MW4 good count": 2,
+   "write %QW100 speed ref": 2
+  },
+  "refused": {
+   "force coil %QX100.0": true,
+   "read %QW outputs": true,
+   "read coils": true,
+   "unit id 7": true,
+   "write %MW4 good count": true,
+   "write %QW100 speed ref": true
+  }
+ },
+ "FAT-SEC-02": {
+  "results": {
+   "ctl 172.30.20.2": "open",
+   "fld 172.30.10.2": "TimeoutError"
+  }
+ },
+ "FAT-SEC-03": {
+  "endpoints": [
+   [
+    "Basic256Sha256",
+    "SignAndEncrypt"
+   ]
+  ],
+  "none_policy": "UaError:No matching endpoints: 1, http://opcfoundation.org/UA/Securi",
+  "trusted_read": 0,
+  "untrusted_cert": "BadCertificateUntrusted:The certificate is not trusted.(BadCertificateUntrusted)",
+  "write": "BadNotWritable",
+  "wrong_password": "BadUserAccessDenied:User does not have permission to perform the requested opera"
+ },
+ "FAT-SEC-04": {
+  "flows_tested": 68,
+  "measured_at": "2026-12-19 03:06:14 UTC",
+  "open_expected": 12,
+  "open_measured": 12,
+  "violations": 0
+ }
+}

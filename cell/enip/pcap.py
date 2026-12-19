@@ -14,7 +14,13 @@ and decodes
 
 `io_timing()` turns the Class 1 packets into per-direction interval statistics
 (capture timestamps, i.e. the kernel's view in the capturing namespace) and
-counts sequence-number gaps.
+counts sequence-number gaps. An interval longer than CLOCK_STEP_S between two
+datagrams with consecutive encapsulation sequence numbers is a step of the
+capturing host's clock, not a silent link (the sender's schedule cannot skip
+a second without skipping sequence numbers, and the scanner would have timed
+out): those are counted as `clock_steps` and left out of the interval
+statistics. When the capture starts after the Forward Open, `--scanner-stats`
+supplies the O->T connection id and the RPI from the scanner's stats file.
 
     python -m cell.enip.pcap results/pcap/enip_ns.pcap --md results/pcap/enip_decode.md
 """
@@ -33,6 +39,7 @@ from cell.enip import codec as c
 
 LINKTYPE_ETHERNET, LINKTYPE_LINUX_SLL, LINKTYPE_LINUX_SLL2 = 1, 113, 276
 HIST_BIN_MS, HIST_BINS = 0.1, 300
+CLOCK_STEP_S = 1.0
 
 
 @dataclass
@@ -192,19 +199,32 @@ def _q(sorted_values: list[float], p: float) -> float | None:
     return round(sorted_values[min(len(sorted_values) - 1, int(p * len(sorted_values)))], 3)
 
 
-def io_timing(io: list[tuple[Frame, c.IoPacket]], o_t_ids: set[int], rpi_ms: float | None = None) -> dict:
+def io_timing(io: list[tuple[Frame, c.IoPacket]], o_t_ids: set[int], rpi_ms: float | None = None,
+              t_o_ids: set[int] | None = None) -> dict:
     """Interval statistics and sequence gaps per connection id (one id per direction);
-    with the RPI, also the intervals longer than 1.5 x RPI."""
+    with the RPI, also the intervals longer than 1.5 x RPI. With `t_o_ids`, a connection id
+    that is in neither set (its Forward Open is not in the capture) is labelled "unknown"."""
     by_id: dict[int, list[tuple[Frame, c.IoPacket]]] = defaultdict(list)
     for f, p in io:
         by_id[p.conn_id].append((f, p))
     out = {}
     for cid, pkts in by_id.items():
         ts = [f.ts for f, _ in pkts]
-        iv = [(b - a) * 1000 for a, b in zip(ts, ts[1:], strict=False)]
+        iv, steps = [], []
+        for (fa, a), (fb, b) in zip(pkts, pkts[1:], strict=False):
+            dt = fb.ts - fa.ts
+            if dt > CLOCK_STEP_S and c.seq_gap(a.encap_seq, b.encap_seq) == 0:
+                steps.append(dt)
+            else:
+                iv.append(dt * 1000)
         gaps = sum(max(0, c.seq_gap(a.encap_seq, b.encap_seq)) for (_, a), (_, b) in zip(pkts, pkts[1:], strict=False))
         dup = sum(1 for (_, a), (_, b) in zip(pkts, pkts[1:], strict=False) if b.encap_seq == a.encap_seq)
-        direction = "O->T" if cid in o_t_ids else "T->O"
+        if cid in o_t_ids:
+            direction = "O->T"
+        elif t_o_ids is None or cid in t_o_ids:
+            direction = "T->O"
+        else:
+            direction = "unknown"
         first = pkts[0]
         payload = first[1].data
         if direction == "O->T":
@@ -217,6 +237,7 @@ def io_timing(io: list[tuple[Frame, c.IoPacket]], o_t_ids: set[int], rpi_ms: flo
             "direction": direction, "src": first[0].src, "dst": first[0].dst, "packets": len(pkts),
             "duration_s": round(ts[-1] - ts[0], 3) if len(ts) > 1 else 0.0,
             "lost_by_sequence": gaps, "duplicates": dup, "data_bytes": data_len, "first_run_idle": run_idle,
+            "clock_steps": {"count": len(steps), "total_s": round(sum(steps), 3)},
             "interval_ms": {"mean": round(statistics.fmean(iv), 4) if iv else None,
                             "std": round(statistics.pstdev(iv), 4) if len(iv) > 1 else None,
                             "min": round(min(iv), 3) if iv else None, "p50": _q(s, 0.5),
@@ -236,18 +257,26 @@ def _rpi_ms(explicit: list[Message]) -> float | None:
     return fo[-1].detail["o_t_rpi_us"] / 1000 if fo else None
 
 
-def summarize(path: Path) -> dict:
+def summarize(path: Path, scanner_stats: dict | None = None) -> dict:
+    """Decode and time a capture; `scanner_stats` (the scanner's stats file) names the O->T
+    connection id and the RPI when the capture does not contain the Forward Open."""
     explicit, io = decode(path)
     o_t_ids = {m.detail["o_t_conn_id"] for m in explicit if "o_t_conn_id" in m.detail}
+    t_o_ids = {m.detail["t_o_conn_id"] for m in explicit if "t_o_conn_id" in m.detail}
     fo = [m for m in explicit if m.detail.get("service") == "Forward_Open"]
+    rpi, source = _rpi_ms(explicit), "Forward Open in the capture"
+    if not fo and scanner_stats:
+        o_t_ids, t_o_ids = {int(scanner_stats["o_t_conn_id"])}, {int(scanner_stats["t_o_conn_id"])}
+        rpi, source = float(scanner_stats["rpi_ms"]), "scanner stats file (capture starts after the Forward Open)"
     return {"file": Path(path).name, "explicit_messages": len(explicit), "io_packets": len(io),
-            "forward_open_requests": len(fo), "rpi_ms": _rpi_ms(explicit),
-            "io": io_timing(io, o_t_ids, _rpi_ms(explicit))}
+            "forward_open_requests": len(fo), "rpi_ms": rpi, "direction_and_rpi_from": source,
+            "io": io_timing(io, o_t_ids, rpi, t_o_ids)}
 
 
 def markdown(path: Path, max_io_rows: int = 4) -> str:
     explicit, io = decode(path)
     o_t_ids = {m.detail["o_t_conn_id"] for m in explicit if "o_t_conn_id" in m.detail}
+    t_o_ids = {m.detail["t_o_conn_id"] for m in explicit if "t_o_conn_id" in m.detail}
     t0 = min([m.ts for m in explicit] + [f.ts for f, _ in io]) if (explicit or io) else 0.0
     lines = [f"## {Path(path).name}: EtherNet/IP decoded with cell/enip/pcap.py", "",
              "Explicit messages and ListIdentity in capture order (t in ms from the first packet):", "",
@@ -256,7 +285,8 @@ def markdown(path: Path, max_io_rows: int = 4) -> str:
         d = {k: v for k, v in m.detail.items() if k != "session"}
         lines.append(f"| {(m.ts - t0) * 1000:.3f} | {m.src} -> {m.dst} | {m.transport} | {m.command} | "
                      f"{json.dumps(d).replace('|', '/')} |")
-    lines += ["", f"Class 1 I/O datagrams (UDP 2222): {len(io)}; first {max_io_rows} per direction:", "",
+    lines += ["", f"Class 1 I/O datagrams (UDP 2222): {len(io)}; first {max_io_rows} per connection id "
+              "(direction \"unknown\" and run/idle \"?\" = opened before the capture started):", "",
               "| t (ms) | from -> to | conn id | encap seq | CIP seq | run/idle | data |", "|---|---|---|---|---|---|---|"]
     shown: dict[int, int] = defaultdict(int)
     for f, p in io:
@@ -266,12 +296,12 @@ def markdown(path: Path, max_io_rows: int = 4) -> str:
         if p.conn_id in o_t_ids:
             ri, data = struct.unpack_from("<I", p.data)[0], p.data[4:]
         else:
-            ri, data = "-", p.data
+            ri, data = ("-" if p.conn_id in t_o_ids else "?"), p.data
         lines.append(f"| {(f.ts - t0) * 1000:.3f} | {f.src} -> {f.dst} | 0x{p.conn_id:08X} | {p.encap_seq} | "
                      f"{p.cip_seq} | {ri} | {data.hex(' ')} |")
     lines += ["", "Per-direction timing from capture timestamps:", "", "```",
               json.dumps({k: {kk: vv for kk, vv in v.items() if not kk.startswith("hist")}
-                          for k, v in io_timing(io, o_t_ids, _rpi_ms(explicit)).items()}, indent=1), "```", ""]
+                          for k, v in io_timing(io, o_t_ids, _rpi_ms(explicit), t_o_ids).items()}, indent=1), "```", ""]
     return "\n".join(lines)
 
 
@@ -280,10 +310,11 @@ def main() -> None:
     ap.add_argument("pcap", type=Path)
     ap.add_argument("--md", type=Path)
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--scanner-stats", type=Path, help="scanner stats JSON (O->T id and RPI if no Forward Open)")
     a = ap.parse_args()
     if a.md:
         a.md.write_text(markdown(a.pcap))
-    s = summarize(a.pcap)
+    s = summarize(a.pcap, json.loads(a.scanner_stats.read_text()) if a.scanner_stats else None)
     if a.json:
         a.json.write_text(json.dumps(s, indent=1))
     print(json.dumps(s, indent=1))

@@ -24,7 +24,8 @@ def main() -> None:
         st = v["interval_ms"]
         ax.step(x, h, where="mid", color=colors[v["direction"]], lw=1.2,
                 label=f"{v['direction']} ({v['packets']} pkts, p50 {st['p50']} ms, p99 {st['p99']} ms, "
-                      f"max {st['max']} ms, lost {v['lost_by_sequence']})")
+                      f"max {st['max']} ms, lost {v['lost_by_sequence']}, "
+                      f"clock steps excluded {v['clock_steps']['count']})")
     ax.axvline(rpi, color="0.4", ls="--", lw=0.8)
     ax.set_yscale("log")
     ax.set_xlim(0, 25)

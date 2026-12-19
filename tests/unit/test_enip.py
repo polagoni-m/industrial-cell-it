@@ -306,3 +306,30 @@ def test_pcap_decoder_on_a_synthetic_capture(tmp_path):
     assert t_o["interval_ms"]["p50"] == pytest.approx(10.0, abs=0.01)
     assert t_o["intervals_over_1_5_rpi"] == 1 and o_t["intervals_over_1_5_rpi"] == 2
     assert "Forward_Open" in pcap.markdown(p)
+    # without the Forward Open (capture started later) the direction is not guessed
+    io_only = tmp_path / "io_only.pcap"
+    _write_pcap(io_only, frames[3:])
+    assert {v["direction"] for v in pcap.summarize(io_only)["io"].values()} == {"unknown"}
+
+
+
+def test_pcap_clock_step_is_not_counted_as_a_link_gap(tmp_path):
+    """A host clock step between consecutive sequence numbers is reported apart; without the
+    Forward Open in the capture the direction and RPI come from the scanner's stats."""
+    scn, drv = [172, 30, 10, 2], [172, 30, 10, 40]
+    frames, t = [], 50.0
+    for i in range(1, 101):
+        frames.append((t, _sll2_udp(scn, drv, 2222, 2222, c.io_packet(0xAABB0001, i, i, b"\x01" * 8, 1))))
+        frames.append((t + 0.0003, _sll2_udp(drv, scn, 2222, 2222, c.io_packet(0x12345678, i, i, b"\x00" * 12, None))))
+        t += 0.010 if i != 40 else 3.6  # the capturing host's clock jumps 3.59 s, no datagram missing
+    p = tmp_path / "steps.pcap"
+    _write_pcap(p, frames)
+    s = pcap.summarize(p, {"o_t_conn_id": 0xAABB0001, "t_o_conn_id": 0x12345678, "rpi_ms": 10.0})
+    assert s["rpi_ms"] == 10.0 and s["direction_and_rpi_from"].startswith("scanner stats")
+    o_t, t_o = s["io"]["O->T 0xAABB0001"], s["io"]["T->O 0x12345678"]
+    assert o_t["first_run_idle"] == 1 and o_t["data_bytes"] == 8
+    for v in (o_t, t_o):
+        assert v["lost_by_sequence"] == 0
+        assert v["clock_steps"] == {"count": 1, "total_s": pytest.approx(3.6, abs=0.001)}
+        assert v["interval_ms"]["max"] == pytest.approx(10.0, abs=0.01)
+        assert v["intervals_over_1_5_rpi"] == 0

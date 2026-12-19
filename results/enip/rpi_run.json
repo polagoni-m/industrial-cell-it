@@ -1,0 +1,94 @@
+{
+ "what": "Class 1 I/O between the scanner (PLC namespace) and the drive during a 120-part order; wire timing from tcpdump timestamps in the PLC namespace, application timing from the scanner",
+ "capture_s": 666.948,
+ "rpi_ms": 10.0,
+ "wire": {
+  "O->T 0xE70A0015": {
+   "direction": "O->T",
+   "src": "172.30.10.2",
+   "dst": "172.30.10.40",
+   "packets": 59898,
+   "duration_s": 666.948,
+   "lost_by_sequence": 0,
+   "duplicates": 0,
+   "data_bytes": 8,
+   "first_run_idle": 1,
+   "clock_steps": {
+    "count": 19,
+    "total_s": 68.168
+   },
+   "interval_ms": {
+    "mean": 10.0,
+    "std": 0.0542,
+    "min": 6.692,
+    "p50": 10.0,
+    "p99": 10.086,
+    "p999": 10.456,
+    "max": 13.348
+   },
+   "intervals_over_1_5_rpi": 0
+  },
+  "T->O 0x19527160": {
+   "direction": "T->O",
+   "src": "172.30.10.40",
+   "dst": "172.30.10.2",
+   "packets": 59897,
+   "duration_s": 666.938,
+   "lost_by_sequence": 0,
+   "duplicates": 0,
+   "data_bytes": 12,
+   "first_run_idle": null,
+   "clock_steps": {
+    "count": 19,
+    "total_s": 68.168
+   },
+   "interval_ms": {
+    "mean": 10.0,
+    "std": 0.191,
+    "min": 6.529,
+    "p50": 10.0,
+    "p99": 10.807,
+    "p999": 11.02,
+    "max": 13.801
+   },
+   "intervals_over_1_5_rpi": 0
+  }
+ },
+ "scanner": {
+  "state": "RUNNING",
+  "counters": {
+   "forward_open_ok": 1,
+   "forward_open_rejected": 0,
+   "timeouts": 0,
+   "forward_close": 0,
+   "t_o_packets": 60445,
+   "t_o_lost": 0,
+   "t_o_foreign": 0,
+   "o_t_packets": 60444,
+   "o_t_late": 0,
+   "bridge_cycles": 60437,
+   "bridge_errors": 0
+  },
+  "t_o_interval": {
+   "n": 60444,
+   "mean_ms": 10.0,
+   "std_ms": 0.205,
+   "min_ms": 6.545,
+   "p50_ms": 10.05,
+   "p99_ms": 10.85,
+   "p999_ms": 11.05,
+   "max_ms": 13.812
+  },
+  "o_t_interval": {
+   "n": 60443,
+   "mean_ms": 10.0,
+   "std_ms": 0.064,
+   "min_ms": 6.68,
+   "p50_ms": 9.95,
+   "p99_ms": 10.15,
+   "p999_ms": 10.55,
+   "max_ms": 13.381
+  },
+  "timeout_ms": 160.0
+ }
+}

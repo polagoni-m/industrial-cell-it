@@ -1,0 +1,158 @@
+def cell_program():
+  # ------------------------------------------------------------------------
+  # Pick/place program for the conveyor cell (URScript, UR e-series).
+  # Runs on the URSim simulator; sent over the secondary client interface.
+  #
+  # PLC <-> robot handshake over the robot controller's own Modbus server
+  # (general purpose registers, read_port_register / write_port_register):
+  #   128 cmd_seq   PLC -> robot  new command when it changes
+  #   129 cmd_code  PLC -> robot  1 pick->good bin, 2 pick->reject bin, 3 recover
+  #   130 permit    PLC -> robot  1 = may move; 0 = stop now (E-stop / guard)
+  #   131 status    robot -> PLC  0 init, 1 ready, 2 busy, 3 done, 4 aborted
+  #   132 ack_seq   robot -> PLC  cmd_seq of the last finished command
+  #   133 heartbeat robot -> PLC  +1 every 100 ms (0..999)
+  #   134 step      robot -> PLC  10 approach, 20 grip, 30 retract, 40 to bin,
+  #                               50 release good, 51 release reject,
+  #                               60 to wait/home pose, 99 aborted
+  #   135 done_count robot -> PLC completed pick/place cycles
+  # Standard digital output 0 = gripper close.
+  #
+  # The motion runs in its own thread; the main loop watches the permit
+  # register and kills the motion thread + stopj() when it drops. This is a
+  # software stop for the simulation, NOT a safety function: on a real cell
+  # the E-stop is wired to the robot's safety inputs.
+  # ------------------------------------------------------------------------
+  REG_CMD_SEQ = 128
+  REG_CMD_CODE = 129
+  REG_PERMIT = 130
+  REG_STATUS = 131
+  REG_ACK = 132
+  REG_HB = 133
+  REG_STEP = 134
+  REG_DONE = 135
+
+  # tool pointing down (rotation vector of the UR home pose)
+  HOME_Q = [0.0, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  PICK = p[-0.450, -0.250, 0.060, 2.2214, 2.2214, 0.0]
+  GOOD_BIN = p[-0.250, -0.500, 0.150, 2.2214, 2.2214, 0.0]
+  REJECT_BIN = p[-0.600, 0.100, 0.150, 2.2214, 2.2214, 0.0]
+  ABOVE = p[0, 0, -0.120, 0, 0, 0]
+  J_ACC = 3.0
+  J_VEL = 2.0
+  L_ACC = 1.5
+  L_VEL = 0.35
+
+  global code = 0
+  global motion_done = False
+  global done_count = 0
+  global hb = 0
+
+  def set_step(s):
+    write_port_register(REG_STEP, s)
+  end
+
+  def gripper(close):
+    set_standard_digital_out(0, close)
+    sleep(0.25)
+  end
+
+  thread heartbeat_thread():
+    while True:
+      hb = hb + 1
+      if hb > 999:
+        hb = 0
+      end
+      write_port_register(REG_HB, hb)
+      sleep(0.1)
+    end
+  end
+
+  thread motion_thread():
+    if code == 1 or code == 2:
+      set_step(10)
+      movej(pose_trans(PICK, ABOVE), a=J_ACC, v=J_VEL)
+      movel(PICK, a=L_ACC, v=L_VEL)
+      set_step(20)
+      gripper(True)
+      set_step(30)
+      movel(pose_trans(PICK, ABOVE), a=L_ACC, v=L_VEL)
+      set_step(40)
+      if code == 1:
+        movej(GOOD_BIN, a=J_ACC, v=J_VEL)
+        set_step(50)
+      else:
+        movej(REJECT_BIN, a=J_ACC, v=J_VEL)
+        set_step(51)
+      end
+      gripper(False)
+      done_count = done_count + 1
+      write_port_register(REG_DONE, done_count)
+      # wait above the pick position for the next part
+      set_step(60)
+      movej(pose_trans(PICK, ABOVE), a=J_ACC, v=J_VEL)
+    elif code == 3:
+      # recovery after an abort: drop a held part in the reject bin, go home
+      if get_standard_digital_out(0):
+        set_step(40)
+        movej(pose_trans(REJECT_BIN, ABOVE), a=J_ACC / 2, v=J_VEL / 2)
+        movel(REJECT_BIN, a=L_ACC, v=L_VEL)
+        set_step(51)
+        gripper(False)
+      end
+      set_step(60)
+      movej(HOME_Q, a=J_ACC, v=J_VEL)
+    end
+    motion_done = True
+  end
+
+  write_port_register(REG_STATUS, 0)
+  write_port_register(REG_DONE, 0)
+  set_step(0)
+  hbt = run heartbeat_thread()
+  last_seq = read_port_register(REG_CMD_SEQ)
+  write_port_register(REG_ACK, last_seq)
+  # start in a known state: wait for the permit, open the gripper only if
+  # empty-handed (a held part is dropped by the recover command), go home
+  while read_port_register(REG_PERMIT) != 1:
+    sync()
+  end
+  if get_standard_digital_out(0):
+    write_port_register(REG_STATUS, 4)
+    set_step(99)
+  else:
+    set_step(60)
+    movej(HOME_Q, a=J_ACC, v=J_VEL)
+    set_step(0)
+    write_port_register(REG_STATUS, 1)
+  end
+
+  while True:
+    seq = read_port_register(REG_CMD_SEQ)
+    if seq != last_seq and read_port_register(REG_PERMIT) == 1:
+      code = read_port_register(REG_CMD_CODE)
+      last_seq = seq
+      motion_done = False
+      write_port_register(REG_STATUS, 2)
+      mover = run motion_thread()
+      aborted = False
+      while not motion_done:
+        if read_port_register(REG_PERMIT) != 1:
+          kill mover
+          stopj(6.0)
+          aborted = True
+          break
+        end
+        sync()
+      end
+      write_port_register(REG_ACK, seq)
+      if aborted:
+        set_step(99)
+        write_port_register(REG_STATUS, 4)
+        textmsg("cell_program: motion aborted, permit dropped")
+      else:
+        write_port_register(REG_STATUS, 3)
+      end
+    end
+    sync()
+  end
+end

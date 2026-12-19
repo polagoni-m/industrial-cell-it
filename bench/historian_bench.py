@@ -94,6 +94,11 @@ def main() -> None:
         size = conn.execute("SELECT pg_total_relation_size('sample')").fetchone()[0]
         res["synthetic"] = {"tags": N_TAGS, "hours": HOURS, "rows": n, "copy_s": round(ins_s, 2),
                             "copy_rows_per_s": round(n / ins_s), "sample_table_bytes_with_synthetic": size}
+        # both latest-value forms must return the same rows before they are timed
+        lat, dis = sorted(queries.latest(conn)), sorted(queries.latest(conn, distinct_on=True))
+        if lat != dis:
+            raise SystemExit("latest-value queries disagree: LATERAL vs DISTINCT ON")
+        res["synthetic"]["latest_queries_identical_rows"] = len(lat)
         s0, s1 = base + timedelta(hours=12), base + timedelta(hours=13)
         day1 = base + timedelta(hours=HOURS)
         res["synthetic_queries"] = {

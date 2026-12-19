@@ -145,7 +145,7 @@ def test_com_dnp3_points_match_plc(cell, plant, record):
 
 
 def test_com_historian_logging(record):
-    """FAT-COM-02 Historian: every configured tag has stored rows, values arrive within 2 s, and the heartbeat deadband stores far fewer rows than it receives."""
+    """FAT-COM-02 Historian: every configured tag has stored rows, the newest heartbeat row is under 7 s old (deadband 50 counts = 5 s), and the deadband stores under a third of the values received."""
     with psycopg.connect(conninfo()) as conn:
         n_tags = conn.execute("SELECT count(*) FROM tag").fetchone()[0]
         no_rows = conn.execute("SELECT count(*) FROM tag t WHERE NOT EXISTS (SELECT 1 FROM sample s WHERE s.tag_id = t.id)").fetchone()[0]
@@ -159,7 +159,7 @@ def test_com_historian_logging(record):
 
 
 def test_com_modbus_frame_inspection(record):
-    """FAT-COM-03 Gateway parser rejects a malformed frame (length field lie) and closes the connection without forwarding."""
+    """FAT-COM-03 Gateway parser does not forward a malformed frame (length field lie): no reply within 3 s, connection closed or held."""
     import socket
 
     s = socket.create_connection((GW, 5020), timeout=2)

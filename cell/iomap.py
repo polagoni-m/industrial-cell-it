@@ -155,8 +155,8 @@ MW_RB_STEP = 17  # robot step echo
 MW_STATUS_LEN = 18
 
 # command block (one-shot bits, cleared by the PLC)
-MW_CMD = 20  # bit0 start, bit1 stop, bit2 reset
-CMD_START, CMD_STOP, CMD_RESET = 1, 2, 4
+MW_CMD = 20  # bit0 start, bit1 stop, bit2 reset, bit3 clear part tracking (belt emptied)
+CMD_START, CMD_STOP, CMD_RESET, CMD_CLEAR_TRACK = 1, 2, 4, 8
 
 # recipe download block
 MW_RCP_ID = 30

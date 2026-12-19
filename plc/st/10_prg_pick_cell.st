@@ -133,7 +133,7 @@ PROGRAM PRG_PickCell
     CycleMs      : DINT := 0;
     InProcess    : INT := 0;
     (* commands *)
-    CmdStart, CmdStop, CmdReset : BOOL;
+    CmdStart, CmdStop, CmdReset, CmdClearTrack : BOOL;
     StopReq      : BOOL := FALSE;
     StartPermissive : BOOL;
     RobotInPickZone : BOOL;
@@ -191,7 +191,14 @@ PROGRAM PRG_PickCell
   CmdStart := (H_Cmd AND WORD#1) <> WORD#0 OR rtPbStart.Q;
   CmdStop  := (H_Cmd AND WORD#2) <> WORD#0 OR NOT I_PbStop;
   CmdReset := (H_Cmd AND WORD#4) <> WORD#0 OR rtPbReset.Q;
+  CmdClearTrack := (H_Cmd AND WORD#8) <> WORD#0;
   H_Cmd := WORD#0;
+  (* operator confirms the belt was emptied by hand: forget tracked parts;
+     a part still at the pick eye is found and inspected again on start *)
+  IF CmdClearTrack AND NOT (State = 1 OR State = 2 OR State = 3) THEN
+    PartOnBelt := FALSE;
+    PartAtPick := FALSE;
+  END_IF;
 
   IF H_RcpReq = 1 THEN
     H_RcpReq := 0;
@@ -212,7 +219,8 @@ PROGRAM PRG_PickCell
       RecipeOk := TRUE;
       RcpSpeed := H_RcpSpeed;
       RcpQty := H_RcpQty;
-      RcpPickTo := DINT_TO_TIME(INT_TO_DINT(H_RcpPickTo) * 100);
+      (* matiec's DINT_TO_TIME takes whole seconds; the recipe is in 0.1 s *)
+      RcpPickTo := DINT_TO_TIME(INT_TO_DINT(H_RcpPickTo)) / 10;
       RcpRejectBad := H_RcpRejectBad = 1;
       H_RecipeActive := H_RcpId;
       H_WoActive := H_RcpWo;

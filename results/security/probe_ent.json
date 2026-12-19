@@ -1,19 +1,22 @@
 {
  "zone": "ent",
- "ts": 1797649574.5223045,
+ "src_ip": "172.30.40.250",
+ "ts": 1797685967.8099208,
  "rows": [
   {
    "service": "mes",
    "zone": "ent",
    "ip": "172.30.40.30",
    "port": 8000,
+   "transport": "tcp",
    "proto": "HTTP REST (MES API)",
    "listen_from": [
     "ent"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "open",
-   "ms": 2.57,
+   "ms": 1.83,
    "reachable": true,
    "expected": true
   },
@@ -22,13 +25,15 @@
    "zone": "ops",
    "ip": "172.30.30.30",
    "port": 8000,
+   "transport": "tcp",
    "proto": "HTTP REST (MES API)",
    "listen_from": [
     "ent"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.52,
+   "ms": 1501.42,
    "reachable": false,
    "expected": false
   },
@@ -37,13 +42,15 @@
    "zone": "ops",
    "ip": "172.30.30.20",
    "port": 5432,
+   "transport": "tcp",
    "proto": "PostgreSQL (historian + MES DB)",
    "listen_from": [
     "ops"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1500.8,
+   "ms": 1501.51,
    "reachable": false,
    "expected": false
   },
@@ -52,13 +59,15 @@
    "zone": "ops",
    "ip": "172.30.30.10",
    "port": 4840,
+   "transport": "tcp",
    "proto": "OPC UA Basic256Sha256",
    "listen_from": [
     "ops"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.63,
+   "ms": 1501.06,
    "reachable": false,
    "expected": false
   },
@@ -67,13 +76,15 @@
    "zone": "ctl",
    "ip": "172.30.20.10",
    "port": 4840,
+   "transport": "tcp",
    "proto": "OPC UA Basic256Sha256",
    "listen_from": [
     "ops"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.5,
+   "ms": 1501.37,
    "reachable": false,
    "expected": false
   },
@@ -82,13 +93,15 @@
    "zone": "ops",
    "ip": "172.30.30.11",
    "port": 5020,
+   "transport": "tcp",
    "proto": "Modbus TCP via allow-list gateway",
    "listen_from": [
     "ops"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1500.66,
+   "ms": 1501.35,
    "reachable": false,
    "expected": false
   },
@@ -97,13 +110,15 @@
    "zone": "ctl",
    "ip": "172.30.20.11",
    "port": 5020,
+   "transport": "tcp",
    "proto": "Modbus TCP via allow-list gateway",
    "listen_from": [
     "ops"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.62,
+   "ms": 1501.49,
    "reachable": false,
    "expected": false
   },
@@ -112,13 +127,15 @@
    "zone": "ctl",
    "ip": "172.30.20.2",
    "port": 502,
+   "transport": "tcp",
    "proto": "Modbus TCP server (%MW)",
    "listen_from": [
     "ctl"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.51,
+   "ms": 1501.48,
    "reachable": false,
    "expected": false
   },
@@ -127,13 +144,15 @@
    "zone": "ctl",
    "ip": "172.30.20.2",
    "port": 20000,
+   "transport": "tcp",
    "proto": "DNP3 outstation",
    "listen_from": [
     "ctl"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1500.65,
+   "ms": 1500.86,
    "reachable": false,
    "expected": false
   },
@@ -142,13 +161,15 @@
    "zone": "fld",
    "ip": "172.30.10.2",
    "port": 502,
+   "transport": "tcp",
    "proto": "Modbus TCP server (%MW)",
    "listen_from": [
     "ctl"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.68,
+   "ms": 1500.71,
    "reachable": false,
    "expected": false
   },
@@ -157,13 +178,15 @@
    "zone": "fld",
    "ip": "172.30.10.2",
    "port": 20000,
+   "transport": "tcp",
    "proto": "DNP3 outstation",
    "listen_from": [
     "ctl"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.51,
+   "ms": 1501.04,
    "reachable": false,
    "expected": false
   },
@@ -172,13 +195,15 @@
    "zone": "fld",
    "ip": "172.30.10.10",
    "port": 502,
+   "transport": "tcp",
    "proto": "Modbus TCP remote I/O",
    "listen_from": [
     "fld"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1500.53,
+   "ms": 1501.32,
    "reachable": false,
    "expected": false
   },
@@ -187,13 +212,55 @@
    "zone": "fld",
    "ip": "172.30.10.10",
    "port": 8000,
+   "transport": "tcp",
    "proto": "plant sim control API (test only)",
    "listen_from": [
     "fld"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.56,
+   "ms": 1500.67,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "enip-drive",
+   "zone": "fld",
+   "ip": "172.30.10.40",
+   "port": 44818,
+   "transport": "tcp",
+   "proto": "EtherNet/IP explicit messaging",
+   "listen_from": [
+    "fld"
+   ],
+   "listen_hosts": [
+    "172.30.10.2",
+    "172.30.10.99"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.61,
+   "reachable": false,
+   "expected": false
+  },
+  {
+   "service": "enip-drive",
+   "zone": "fld",
+   "ip": "172.30.10.40",
+   "port": 44818,
+   "transport": "udp",
+   "proto": "EtherNet/IP ListIdentity",
+   "listen_from": [
+    "fld"
+   ],
+   "listen_hosts": [
+    "172.30.10.2",
+    "172.30.10.99"
+   ],
+   "from": "ent",
+   "result": "timeout",
+   "ms": 1501.43,
    "reachable": false,
    "expected": false
   },
@@ -202,13 +269,15 @@
    "zone": "fld",
    "ip": "172.30.10.20",
    "port": 502,
+   "transport": "tcp",
    "proto": "robot Modbus server",
    "listen_from": [
     "fld"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.63,
+   "ms": 1500.53,
    "reachable": false,
    "expected": false
   },
@@ -217,13 +286,15 @@
    "zone": "fld",
    "ip": "172.30.10.20",
    "port": 29999,
+   "transport": "tcp",
    "proto": "robot dashboard server",
    "listen_from": [
     "fld"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1500.63,
+   "ms": 1501.29,
    "reachable": false,
    "expected": false
   },
@@ -232,13 +303,15 @@
    "zone": "fld",
    "ip": "172.30.10.20",
    "port": 30002,
+   "transport": "tcp",
    "proto": "robot secondary interface",
    "listen_from": [
     "fld"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1501.66,
+   "ms": 1500.39,
    "reachable": false,
    "expected": false
   },
@@ -247,14 +320,36 @@
    "zone": "fld",
    "ip": "172.30.10.20",
    "port": 30004,
+   "transport": "tcp",
    "proto": "robot RTDE",
    "listen_from": [
     "fld"
    ],
+   "listen_hosts": null,
    "from": "ent",
    "result": "timeout",
-   "ms": 1500.96,
+   "ms": 1501.49,
    "reachable": false,
+   "expected": false
+  }
+ ],
+ "blind_udp": [
+  {
+   "service": "plant",
+   "ip": "172.30.10.10",
+   "port": 2300,
+   "transport": "udp",
+   "sent": 20,
+   "result": "sent",
+   "expected": false
+  },
+  {
+   "service": "enip-drive",
+   "ip": "172.30.10.40",
+   "port": 2222,
+   "transport": "udp",
+   "sent": 20,
+   "result": "sent",
    "expected": false
   }
  ]

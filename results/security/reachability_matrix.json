@@ -1,14 +1,109 @@
 {
- "measured_at": "2026-12-19 03:06:14 UTC",
- "flows_tested": 68,
+ "measured_at": "2026-12-19 13:12:47 UTC",
+ "flows_tested": 76,
  "open_expected": 12,
  "open_measured": 12,
- "blocked_measured": 56,
+ "blocked_measured": 64,
  "violations": 0,
  "violation_rows": [],
  "blocked_by": {
   "refused": 0,
-  "timeout": 21,
-  "unreachable": 35
+  "timeout": 25,
+  "unreachable": 39
+ },
+ "by_transport": {
+  "tcp": 72,
+  "udp": 4
+ },
+ "udp_no_reply_ports": {
+  "probes": [
+   {
+    "service": "plant",
+    "ip": "172.30.10.10",
+    "port": 2300,
+    "transport": "udp",
+    "sent": 20,
+    "result": "sent",
+    "expected": false,
+    "from": "ent"
+   },
+   {
+    "service": "enip-drive",
+    "ip": "172.30.10.40",
+    "port": 2222,
+    "transport": "udp",
+    "sent": 20,
+    "result": "sent",
+    "expected": false,
+    "from": "ent"
+   },
+   {
+    "service": "plant",
+    "ip": "172.30.10.10",
+    "port": 2300,
+    "transport": "udp",
+    "sent": 20,
+    "result": "unreachable",
+    "expected": false,
+    "from": "ops"
+   },
+   {
+    "service": "enip-drive",
+    "ip": "172.30.10.40",
+    "port": 2222,
+    "transport": "udp",
+    "sent": 20,
+    "result": "unreachable",
+    "expected": false,
+    "from": "ops"
+   },
+   {
+    "service": "plant",
+    "ip": "172.30.10.10",
+    "port": 2300,
+    "transport": "udp",
+    "sent": 20,
+    "result": "unreachable",
+    "expected": false,
+    "from": "ctl"
+   },
+   {
+    "service": "enip-drive",
+    "ip": "172.30.10.40",
+    "port": 2222,
+    "transport": "udp",
+    "sent": 20,
+    "result": "unreachable",
+    "expected": false,
+    "from": "ctl"
+   },
+   {
+    "service": "plant",
+    "ip": "172.30.10.10",
+    "port": 2300,
+    "transport": "udp",
+    "sent": 20,
+    "result": "sent",
+    "expected": true,
+    "from": "fld"
+   },
+   {
+    "service": "enip-drive",
+    "ip": "172.30.10.40",
+    "port": 2222,
+    "transport": "udp",
+    "sent": 20,
+    "result": "sent",
+    "expected": false,
+    "from": "fld"
+   }
+  ],
+  "firewall_drop_counters": {
+   "enip-drive 172.30.10.40": {
+    "ports": "udp 44818,2222",
+    "sent_from_fld": 21,
+    "dropped": 21
+   }
+  }
  }
 }

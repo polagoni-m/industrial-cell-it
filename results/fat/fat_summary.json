@@ -1,11 +1,11 @@
 {
- "items": 26,
- "passed": 26,
+ "items": 30,
+ "passed": 30,
  "failed": 0,
  "skipped": 0,
- "executed_at": "2026-12-19T03:06:28.723272+00:00",
- "duration_s": 283.0,
- "junit_sha256": "4bda48090d6578c174501b6b7c37581427d6b190f8f02774c074b6c201d933f4",
+ "executed_at": "2026-12-19T13:13:02.677488+00:00",
+ "duration_s": 304.7,
+ "junit_sha256": "f5dca8a9e6478f490dafdc33c44388fa81bdbaca121705e91a636f8560f5cabb",
  "rows": [
   {
    "id": "FAT-AL-01",
@@ -29,13 +29,13 @@
    "id": "FAT-AL-04",
    "item": "Feeder empty is a non-latching warning: the cell waits and continues when parts return.",
    "result": "PASS",
-   "time_s": 18.6
+   "time_s": 18.5
   },
   {
    "id": "FAT-COM-01",
    "item": "DNP3: the SCADA master's latest poll of the OpenPLC outstation agrees with the PLC's Modbus/%MW values.",
    "result": "PASS",
-   "time_s": 4.4
+   "time_s": 4.3
   },
   {
    "id": "FAT-COM-02",
@@ -50,22 +50,46 @@
    "time_s": 3.0
   },
   {
+   "id": "FAT-EIP-01",
+   "item": "EtherNet/IP: the scanner holds a Class 1 exclusive-owner connection to the drive at a 10 ms RPI (Forward Open accepted, actual packet interval 10 ms both ways), the drive answers ListIdentity and an explicit Identity read, and the PLC sees the link healthy.",
+   "result": "PASS",
+   "time_s": 1.3
+  },
+  {
+   "id": "FAT-EIP-02",
+   "item": "EtherNet/IP I/O exchange: with the cell running, the drive's consumed O->T data carries RUN and the recipe speed reference (450 mm/s), its T->O status (RUNNING, AT_REF, actual speed) reaches the PLC, the plant belt follows the drive, and no T->O packet is lost meanwhile.",
+   "result": "PASS",
+   "time_s": 12.4
+  },
+  {
+   "id": "FAT-EIP-03",
+   "item": "EtherNet/IP timeout: the drive adapter hangs for 2 s while the conveyor runs (test hook); the scanner declares the connection timed out after RPI x 16 = 160 ms of T->O silence, the PLC latches ENIP_COMM_LOST, goes FAULTED and drops the conveyor run output (measured at the I/O node); reset is refused until the scanner has re-opened the connection, then reset clears the alarm and the drive fault.",
+   "result": "PASS",
+   "time_s": 5.9
+  },
+  {
+   "id": "FAT-EIP-04",
+   "item": "EtherNet/IP rejections: Forward Opens with a non-existent O->T or T->O assembly (0x012F), a wrong T->O size (0x0128) or a second exclusive owner (0x0106) are refused, an explicit write to the drive's command assembly is refused (0x0E), and the scanner's running connection is not disturbed.",
+   "result": "PASS",
+   "time_s": 1.8
+  },
+  {
    "id": "FAT-ES-01",
    "item": "E-stop while the robot moves: PLC goes to ESTOP, conveyor drive off, robot permit drops and the robot stops (5 repeats).",
    "result": "PASS",
-   "time_s": 62.6
+   "time_s": 62.7
   },
   {
    "id": "FAT-ES-02",
    "item": "Reset is refused while the E-stop is pressed; after release + reset + start the robot recovers and the order completes.",
    "result": "PASS",
-   "time_s": 30.1
+   "time_s": 30.0
   },
   {
    "id": "FAT-ES-03",
    "item": "E-stop while the conveyor runs: PLC drops the drive run output (measured at the I/O node), 5 repeats.",
    "result": "PASS",
-   "time_s": 10.6
+   "time_s": 10.7
   },
   {
    "id": "FAT-IL-01",
@@ -77,7 +101,7 @@
    "id": "FAT-IL-02",
    "item": "The conveyor never runs while the robot is in the pick zone (robot steps 10..30), sampled over a 4-part order.",
    "result": "PASS",
-   "time_s": 18.5
+   "time_s": 23.4
   },
   {
    "id": "FAT-IL-03",
@@ -107,19 +131,19 @@
    "id": "FAT-IO-04",
    "item": "Analog: belt speed reference from the recipe reaches the drive and the measured speed returns to the PLC.",
    "result": "PASS",
-   "time_s": 12.1
+   "time_s": 8.2
   },
   {
    "id": "FAT-MES-01",
    "item": "Work order via the MES REST API: release downloads the recipe through the gateway, start runs the cell, the MES closes the order with counts matching the bins.",
    "result": "PASS",
-   "time_s": 23.3
+   "time_s": 23.2
   },
   {
    "id": "FAT-RB-01",
    "item": "Handshake: each part gets one command; parts passing inspection go to the good bin, failing parts to the reject bin.",
    "result": "PASS",
-   "time_s": 18.5
+   "time_s": 18.4
   },
   {
    "id": "FAT-RB-02",
@@ -131,19 +155,19 @@
    "id": "FAT-RB-03",
    "item": "Robot program stopped mid-order: ROBOT_HEARTBEAT_LOST within 1.5 s; after program restart, reset and start the order completes.",
    "result": "PASS",
-   "time_s": 19.5
+   "time_s": 19.4
   },
   {
    "id": "FAT-RB-04",
    "item": "Guard opened while the robot carries a part: robot aborts, recovery drops the part in the reject bin, counts stay consistent.",
    "result": "PASS",
-   "time_s": 18.5
+   "time_s": 18.4
   },
   {
    "id": "FAT-SEC-01",
    "item": "Modbus gateway: allowed reads/recipe writes pass; output, coil and status writes are refused with an exception and logged; the PLC is unchanged.",
    "result": "PASS",
-   "time_s": 1.7
+   "time_s": 1.6
   },
   {
    "id": "FAT-SEC-02",
@@ -155,7 +179,7 @@
    "id": "FAT-SEC-03",
    "item": "OPC UA: no unsecured endpoint, untrusted client certificate and wrong password refused, trusted client reads, writes refused.",
    "result": "PASS",
-   "time_s": 0.3
+   "time_s": 0.2
   },
   {
    "id": "FAT-SEC-04",

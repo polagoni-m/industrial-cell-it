@@ -1,10 +1,10 @@
 {
  "FAT-AL": {
-  "FAT-AL-01_M1_OVERLOAD_trip_ms": 23.4,
+  "FAT-AL-01_M1_OVERLOAD_trip_ms": 32.9,
   "FAT-AL-01_latched_after_reset_while_cause_present": true,
-  "FAT-AL-02_M1_NO_FEEDBACK_trip_ms": 1012.1,
+  "FAT-AL-02_M1_NO_FEEDBACK_trip_ms": 1010.8,
   "FAT-AL-02_latched_after_reset_while_cause_present": false,
-  "FAT-AL-03_IO_COMM_LOST_trip_ms": 1008.9,
+  "FAT-AL-03_IO_COMM_LOST_trip_ms": 1007.8,
   "FAT-AL-03_latched_after_reset_while_cause_present": true
  },
  "FAT-AL-04": {
@@ -15,69 +15,134 @@
  },
  "FAT-COM-01": {
   "dnp3_guard_closed": false,
-  "dnp3_poll": 299,
+  "dnp3_poll": 308,
   "dnp3_recipe": 900,
   "dnp3_state": 0,
   "iin": "0x0208",
   "n_points": 96,
   "plc_recipe": 900,
   "plc_state": 0,
-  "rtt_ms": 0.68
+  "rtt_ms": 0.34
  },
  "FAT-COM-02": {
-  "heartbeat_lag_s": 5.38,
-  "heartbeat_received": 2726,
-  "heartbeat_stored": 48,
+  "heartbeat_lag_s": 2.25,
+  "heartbeat_received": 2821,
+  "heartbeat_stored": 50,
   "tags": 20,
   "tags_without_rows": 0
  },
  "FAT-COM-03": {
   "response": "74696d656f7574"
  },
+ "FAT-EIP-01": {
+  "forward_open_rtt_ms": 0.504,
+  "identity_device_type": 43,
+  "identity_product": "icit conveyor drive M1 (sim)",
+  "identity_vendor_id": 0,
+  "list_identity_udp": "icit conveyor drive M1 (sim)",
+  "o_t_api_us": 10000,
+  "o_t_conn_id": "0x8D430014",
+  "plc_conn": 1,
+  "plc_drive_status": 17,
+  "rpi_ms": 10.0,
+  "state": "RUNNING",
+  "t_o_api_us": 10000,
+  "t_o_conn_id": "0x1D0BB7D0",
+  "timeout_ms": 160.0
+ },
+ "FAT-EIP-02": {
+  "good": 2,
+  "heartbeat_echo_lag": 0,
+  "o_t_control": 1,
+  "o_t_speed_ref": 450,
+  "plant_belt_speed": 449.9,
+  "plant_drive_speed": 450.0,
+  "plc_speed_act": 450,
+  "plc_status": 23,
+  "scrap": 0,
+  "t_o_flags": [
+   "READY",
+   "RUNNING",
+   "AT_REF",
+   "CONNECTED"
+  ],
+  "t_o_interval_p50_ms": 9.95,
+  "t_o_lost": 0,
+  "t_o_packets": 901,
+  "t_o_speed_act": 450
+ },
+ "FAT-EIP-03": {
+  "alarms_latched": [
+   "ENIP_COMM_LOST"
+  ],
+  "coil_off_after_ms": 184.5,
+  "drive_fault_after_reopen": 1,
+  "drive_fault_after_reset": 0,
+  "drive_status_after_reset": 17,
+  "plc_state": "FAULTED",
+  "reopened_after_ms": 5309.8,
+  "reset_while_link_down_state": "FAULTED",
+  "state_after_reset": "IDLE",
+  "t_o_silence_at_timeout_ms": 162.54,
+  "timeout_event_after_ms": 157.8,
+  "timeout_limit_ms": 160.0
+ },
+ "FAT-EIP-04": {
+  "results": {
+   "O->T assembly 199": "0x01 connection failure, ext 0x012F inconsistent application path combination",
+   "Set_Attribute_Single on assembly 150": "0x0E attribute not settable",
+   "T->O assembly 199": "0x01 connection failure, ext 0x012F inconsistent application path combination",
+   "input-only, T->O size 12 (drive produces 14)": "0x01 connection failure, ext 0x0128 invalid T->O network connection size (target expects 14 bytes)",
+   "second exclusive owner": "0x01 connection failure, ext 0x0106 ownership conflict"
+  },
+  "scanner_events": [],
+  "scanner_state": "RUNNING",
+  "t_o_lost": 0
+ },
  "FAT-ES-01": {
   "estop_to_conveyor_off_ms": [],
-  "estop_to_robot_stopped_ms_max": 203.0,
-  "estop_to_robot_stopped_ms_median": 192.6,
+  "estop_to_robot_stopped_ms_max": 194.5,
+  "estop_to_robot_stopped_ms_median": 192.8,
   "runs": [
    {
-    "estop_to_plc_estop_state_ms": 27.6,
-    "estop_to_robot_stopped_ms": 192.6,
-    "robot_status_after": 4,
-    "robot_step_at_press": 10,
-    "state_after": "ESTOP",
-    "tcp_speed_before_m_s": 0.231
-   },
-   {
-    "estop_to_plc_estop_state_ms": 21.2,
-    "estop_to_robot_stopped_ms": 191.8,
-    "robot_status_after": 4,
-    "robot_step_at_press": 10,
-    "state_after": "ESTOP",
-    "tcp_speed_before_m_s": 0.231
-   },
-   {
-    "estop_to_plc_estop_state_ms": 28.6,
-    "estop_to_robot_stopped_ms": 197.9,
+    "estop_to_plc_estop_state_ms": 24.7,
+    "estop_to_robot_stopped_ms": 193.8,
     "robot_status_after": 4,
     "robot_step_at_press": 10,
     "state_after": "ESTOP",
     "tcp_speed_before_m_s": 0.225
    },
    {
-    "estop_to_plc_estop_state_ms": 29.8,
-    "estop_to_robot_stopped_ms": 191.9,
+    "estop_to_plc_estop_state_ms": 30.9,
+    "estop_to_robot_stopped_ms": 194.5,
+    "robot_status_after": 4,
+    "robot_step_at_press": 10,
+    "state_after": "ESTOP",
+    "tcp_speed_before_m_s": 0.219
+   },
+   {
+    "estop_to_plc_estop_state_ms": 11.0,
+    "estop_to_robot_stopped_ms": 144.3,
+    "robot_status_after": 4,
+    "robot_step_at_press": 10,
+    "state_after": "ESTOP",
+    "tcp_speed_before_m_s": 0.237
+   },
+   {
+    "estop_to_plc_estop_state_ms": 29.1,
+    "estop_to_robot_stopped_ms": 192.8,
     "robot_status_after": 4,
     "robot_step_at_press": 10,
     "state_after": "ESTOP",
     "tcp_speed_before_m_s": 0.216
    },
    {
-    "estop_to_plc_estop_state_ms": 29.9,
-    "estop_to_robot_stopped_ms": 203.0,
+    "estop_to_plc_estop_state_ms": 24.4,
+    "estop_to_robot_stopped_ms": 189.0,
     "robot_status_after": 4,
     "robot_step_at_press": 10,
     "state_after": "ESTOP",
-    "tcp_speed_before_m_s": 0.21
+    "tcp_speed_before_m_s": 0.225
    }
   ]
  },
@@ -96,14 +161,14 @@
  },
  "FAT-ES-03": {
   "estop_to_run_output_off_ms": [
-   33.938,
-   37.311,
-   26.348,
-   31.526,
-   28.737
+   28.308,
+   29.497,
+   40.169,
+   40.743,
+   37.842
   ],
-  "max_ms": 37.311,
-  "median_ms": 31.526
+  "max_ms": 40.743,
+  "median_ms": 37.842
  },
  "FAT-IL-01": {
   "conveyor_run": false,
@@ -111,8 +176,8 @@
  },
  "FAT-IL-02": {
   "final_state": "COMPLETE",
-  "samples": 1648,
-  "samples_robot_in_zone": 589,
+  "samples": 2131,
+  "samples_robot_in_zone": 738,
   "violations": 0
  },
  "FAT-IL-03": {
@@ -126,25 +191,25 @@
  },
  "FAT-IO-01": {
   "field_to_plc_image_max_ms": {
-   "estop_ok": 16.7,
-   "feeder_avail": 16.3,
-   "guard_closed": 16.4,
-   "m1_ol_ok": 21.9,
-   "pb_stop": 26.9,
+   "estop_ok": 32.1,
+   "feeder_avail": 16.8,
+   "guard_closed": 32.4,
+   "m1_ol_ok": 21.8,
+   "pb_stop": 16.4,
    "pe_pick": 16.2
   },
-  "max_ms": 26.9,
-  "median_ms": 16.4,
+  "max_ms": 32.4,
+  "median_ms": 16.3,
   "points_checked": 8,
   "samples": 16
  },
  "FAT-IO-02": {
-  "fault_to_red_lamp_ms": 46.6
+  "fault_to_red_lamp_ms": 67.1
  },
  "FAT-IO-03": {
   "heartbeat_samples": [
-   420,
-   425
+   526,
+   530
   ],
   "permit": 1,
   "robot_status": 1
@@ -164,19 +229,19 @@
   },
   "good": 4,
   "oee": {
-   "availability": 0.9881,
-   "down_s": 0.256,
+   "availability": 0.9937,
+   "down_s": 0.1577,
    "good": 4,
    "ideal_cycle_s": 3.6,
-   "oee": 0.6694,
-   "performance": 0.8468,
-   "planned_s": 21.5133,
+   "oee": 0.5775,
+   "performance": 0.7265,
+   "planned_s": 24.9356,
    "quality": 0.8,
-   "run_s": 21.2572,
+   "run_s": 24.778,
    "scrap": 1,
    "total": 5
   },
-  "release_ms": 118.1,
+  "release_ms": 114.3,
   "scrap": 1,
   "second_release_status": 409,
   "state": "COMPLETED"
@@ -210,7 +275,7 @@
   "final": "COMPLETE",
   "good": 3,
   "scrap": 0,
-  "stop_to_alarm_s": 1.106
+  "stop_to_alarm_s": 1.119
  },
  "FAT-RB-04": {
   "bins": {
@@ -228,8 +293,8 @@
  "FAT-SEC-01": {
   "allowed_read": true,
   "audit_chain_ok": true,
-  "audit_denies_total": 25,
-  "audit_records": 7716,
+  "audit_denies_total": 6,
+  "audit_records": 752,
   "exception_codes": {
    "force coil %QX100.0": 1,
    "read %QW outputs": 2,
@@ -267,8 +332,8 @@
   "wrong_password": "BadUserAccessDenied:User does not have permission to perform the requested opera"
  },
  "FAT-SEC-04": {
-  "flows_tested": 68,
-  "measured_at": "2026-12-19 03:06:14 UTC",
+  "flows_tested": 76,
+  "measured_at": "2026-12-19 13:12:47 UTC",
   "open_expected": 12,
   "open_measured": 12,
   "violations": 0

@@ -1,0 +1,117 @@
+{
+ "what": "drive adapter container killed (SIGKILL) while the conveyor runs; times from the container's State.FinishedAt; restart = State.StartedAt",
+ "rpi_ms": 10.0,
+ "timeout_multiplier": 16,
+ "timeout_ms": 160.0,
+ "repeats": [
+  {
+   "repeat": 1,
+   "timeout_event_ms": 152.3,
+   "t_o_silence_at_timeout_ms": 163.21,
+   "timeout_limit_ms": 160.0,
+   "plc_faulted_ms": 165.0,
+   "alarms_latched": [
+    "ENIP_COMM_LOST"
+   ],
+   "coil_off_ms": 172.0,
+   "belt_stopped_ms": 312.0,
+   "restart_to_forward_open_ms": 799.8,
+   "state_after_reset": "IDLE",
+   "drive_status_after_reset": 17
+  },
+  {
+   "repeat": 2,
+   "timeout_event_ms": 151.7,
+   "t_o_silence_at_timeout_ms": 162.95,
+   "timeout_limit_ms": 160.0,
+   "plc_faulted_ms": 167.5,
+   "alarms_latched": [
+    "ENIP_COMM_LOST"
+   ],
+   "coil_off_ms": 180.0,
+   "belt_stopped_ms": 309.8,
+   "restart_to_forward_open_ms": 1662.4,
+   "state_after_reset": "IDLE",
+   "drive_status_after_reset": 17
+  },
+  {
+   "repeat": 3,
+   "timeout_event_ms": 155.3,
+   "t_o_silence_at_timeout_ms": 162.95,
+   "timeout_limit_ms": 160.0,
+   "plc_faulted_ms": 166.1,
+   "alarms_latched": [
+    "ENIP_COMM_LOST"
+   ],
+   "coil_off_ms": 174.3,
+   "belt_stopped_ms": 311.3,
+   "restart_to_forward_open_ms": 1641.9,
+   "state_after_reset": "IDLE",
+   "drive_status_after_reset": 17
+  },
+  {
+   "repeat": 4,
+   "timeout_event_ms": 153.8,
+   "t_o_silence_at_timeout_ms": 163.42,
+   "timeout_limit_ms": 160.0,
+   "plc_faulted_ms": 169.8,
+   "alarms_latched": [
+    "ENIP_COMM_LOST"
+   ],
+   "coil_off_ms": 169.7,
+   "belt_stopped_ms": 305.7,
+   "restart_to_forward_open_ms": 669.7,
+   "state_after_reset": "IDLE",
+   "drive_status_after_reset": 17
+  },
+  {
+   "repeat": 5,
+   "timeout_event_ms": 157.9,
+   "t_o_silence_at_timeout_ms": 162.75,
+   "timeout_limit_ms": 160.0,
+   "plc_faulted_ms": 171.0,
+   "alarms_latched": [
+    "ENIP_COMM_LOST"
+   ],
+   "coil_off_ms": 176.2,
+   "belt_stopped_ms": 312.7,
+   "restart_to_forward_open_ms": 679.2,
+   "state_after_reset": "IDLE",
+   "drive_status_after_reset": 17
+  }
+ ],
+ "summary": {
+  "timeout_event_ms": {
+   "median": 153.8,
+   "min": 151.7,
+   "max": 157.9,
+   "n": 5
+  },
+  "plc_faulted_ms": {
+   "median": 167.5,
+   "min": 165.0,
+   "max": 171.0,
+   "n": 5
+  },
+  "coil_off_ms": {
+   "median": 174.3,
+   "min": 169.7,
+   "max": 180.0,
+   "n": 5
+  },
+  "belt_stopped_ms": {
+   "median": 311.3,
+   "min": 305.7,
+   "max": 312.7,
+   "n": 5
+  },
+  "restart_to_forward_open_ms": {
+   "median": 799.8,
+   "min": 669.7,
+   "max": 1662.4,
+   "n": 5
+  }
+ },
+ "all_faulted_with_enip_comm_lost": true,
+ "all_recovered_idle_ready": true
+}

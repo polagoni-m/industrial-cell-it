@@ -1,0 +1,64 @@
+# IEC 62443-style zones and conduits for the simulated cell.
+# Used by: docker-compose.yml (networks / static IPs, checked by a unit test),
+# cell/security/reachability.py (probes) and tools/reachability_report.py.
+#
+# Enforcement (two layers):
+#   1. zone = Docker bridge network; ops/ctl/fld are internal (no route out);
+#      a container can only reach networks it is attached to
+#   2. host firewall (nftables in the container's own network namespace,
+#      docker/fw.sh) on every dual-homed boundary service: its listening
+#      port accepts only the subnet named in `listen_from`
+zones:
+  ent: {level: "L4 enterprise", subnet: 172.30.40.0/24}
+  ops: {level: "L3 site operations", subnet: 172.30.30.0/24}
+  ctl: {level: "L2 cell control", subnet: 172.30.20.0/24}
+  fld: {level: "L1/L0 field devices", subnet: 172.30.10.0/24}
+
+# service -> {zone: ip}, listening ports, and who may connect to each port
+services:
+  mes:
+    ips: {ent: 172.30.40.30, ops: 172.30.30.30}
+    ports: {8000: {proto: "HTTP REST (MES API)", listen_from: [ent]}}
+  postgres:
+    ips: {ops: 172.30.30.20}
+    ports: {5432: {proto: "PostgreSQL (historian + MES DB)", listen_from: [ops]}}
+  historian:
+    ips: {ops: 172.30.30.21}
+    ports: {}
+  opcua:
+    ips: {ops: 172.30.30.10, ctl: 172.30.20.10}
+    ports: {4840: {proto: "OPC UA Basic256Sha256", listen_from: [ops]}}
+  gw:
+    ips: {ops: 172.30.30.11, ctl: 172.30.20.11}
+    ports: {5020: {proto: "Modbus TCP via allow-list gateway", listen_from: [ops]}}
+  dnp3-master:
+    ips: {ctl: 172.30.20.20}
+    ports: {}
+  plc:
+    ips: {ctl: 172.30.20.2, fld: 172.30.10.2}
+    ports:
+      502: {proto: "Modbus TCP server (%MW)", listen_from: [ctl]}
+      20000: {proto: "DNP3 outstation", listen_from: [ctl]}
+  plant:
+    ips: {fld: 172.30.10.10}
+    ports:
+      502: {proto: "Modbus TCP remote I/O", listen_from: [fld]}
+      8000: {proto: "plant sim control API (test only)", listen_from: [fld]}
+  ursim:
+    ips: {fld: 172.30.10.20}
+    ports:
+      502: {proto: "robot Modbus server", listen_from: [fld]}
+      29999: {proto: "robot dashboard server", listen_from: [fld]}
+      30002: {proto: "robot secondary interface", listen_from: [fld]}
+      30004: {proto: "robot RTDE", listen_from: [fld]}
+
+# conduits: the only intended zone-to-zone flows
+conduits:
+  - {name: C1 enterprise->MES, from: ent, to: mes, port: 8000}
+  - {name: C2 MES->gateway (allow-listed Modbus), from: ops, to: gw, port: 5020}
+  - {name: C3 L3 clients->OPC UA, from: ops, to: opcua, port: 4840}
+  - {name: C4 gateway/OPC UA/DNP3 master->PLC, from: ctl, to: plc, port: 502}
+  - {name: C5 SCADA master->DNP3 outstation, from: ctl, to: plc, port: 20000}
+  - {name: C6 PLC->field I/O + robot (Modbus master), from: fld, to: plant, port: 502}
+
+probe_ip: 250  # host part of each zone's probe container

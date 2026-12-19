@@ -1,0 +1,4 @@
+# Every number quoted in README.md's results section, with the committed
+# result file and JSON path it comes from. tests/unit/test_readme_numbers.py
+# formats each value and asserts the README contains it.
+numbers: []

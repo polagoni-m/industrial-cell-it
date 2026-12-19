@@ -1,0 +1,194 @@
+{
+ "real": {
+  "tags": 20,
+  "rows": 13476,
+  "span_h": 2.46,
+  "received_total": 31031,
+  "stored_total": 5030,
+  "per_tag": {
+   "Conveyor.EStopOk": {
+    "deadband": 0.0,
+    "rows": 227,
+    "received": 934,
+    "stored": 37
+   },
+   "Conveyor.GuardClosed": {
+    "deadband": 0.0,
+    "rows": 178,
+    "received": 918,
+    "stored": 22
+   },
+   "Conveyor.PartAtEntry": {
+    "deadband": 0.0,
+    "rows": 757,
+    "received": 1246,
+    "stored": 338
+   },
+   "Conveyor.PartAtPick": {
+    "deadband": 0.0,
+    "rows": 725,
+    "received": 1236,
+    "stored": 328
+   },
+   "Conveyor.RunCmd": {
+    "deadband": 0.0,
+    "rows": 759,
+    "received": 1246,
+    "stored": 338
+   },
+   "Conveyor.RunFeedback": {
+    "deadband": 0.0,
+    "rows": 751,
+    "received": 1244,
+    "stored": 336
+   },
+   "Conveyor.SpeedMmS": {
+    "deadband": 10.0,
+    "rows": 1795,
+    "received": 2175,
+    "stored": 884
+   },
+   "PLC.Alarms": {
+    "deadband": 0.0,
+    "rows": 292,
+    "received": 952,
+    "stored": 53
+   },
+   "PLC.AlarmsLatched": {
+    "deadband": 0.0,
+    "rows": 282,
+    "received": 948,
+    "stored": 49
+   },
+   "PLC.Heartbeat": {
+    "deadband": 50.0,
+    "rows": 1373,
+    "received": 8600,
+    "stored": 151
+   },
+   "PLC.RecipeActive": {
+    "deadband": 0.0,
+    "rows": 166,
+    "received": 915,
+    "stored": 19
+   },
+   "PLC.StateCode": {
+    "deadband": 0.0,
+    "rows": 495,
+    "received": 1002,
+    "stored": 101
+   },
+   "PLC.Step": {
+    "deadband": 0.0,
+    "rows": 1664,
+    "received": 1676,
+    "stored": 768
+   },
+   "PLC.WorkOrder": {
+    "deadband": 0.0,
+    "rows": 166,
+    "received": 915,
+    "stored": 19
+   },
+   "Production.Good": {
+    "deadband": 0.0,
+    "rows": 421,
+    "received": 1065,
+    "stored": 157
+   },
+   "Production.LastCycleMs": {
+    "deadband": 0.0,
+    "rows": 294,
+    "received": 963,
+    "stored": 60
+   },
+   "Production.Picks": {
+    "deadband": 0.0,
+    "rows": 510,
+    "received": 1096,
+    "stored": 188
+   },
+   "Production.Scrap": {
+    "deadband": 0.0,
+    "rows": 180,
+    "received": 929,
+    "stored": 27
+   },
+   "Robot.Status": {
+    "deadband": 0.0,
+    "rows": 571,
+    "received": 1099,
+    "stored": 191
+   },
+   "Robot.Step": {
+    "deadband": 0.0,
+    "rows": 1870,
+    "received": 1872,
+    "stored": 964
+   }
+  },
+  "heartbeat_reduction": 0.9824
+ },
+ "real_queries": {
+  "raw_good_count_1h": {
+   "median_ms": 1.33,
+   "p95_ms": 3.64,
+   "rows_returned": 329
+  },
+  "downsample_speed_1h_10s": {
+   "median_ms": 2.64,
+   "p95_ms": 8.6,
+   "rows_returned": 198
+  },
+  "latest_all_tags": {
+   "median_ms": 0.51,
+   "p95_ms": 4.04,
+   "rows_returned": 20
+  },
+  "time_weighted_speed_1h": {
+   "median_ms": 4.44,
+   "p95_ms": 13.26,
+   "rows_returned": 1
+  }
+ },
+ "synthetic": {
+  "tags": 20,
+  "hours": 24,
+  "rows": 1728000,
+  "copy_s": 32.84,
+  "copy_rows_per_s": 52619,
+  "sample_table_bytes_with_synthetic": 214589440
+ },
+ "synthetic_queries": {
+  "raw_1_tag_1h": {
+   "median_ms": 7.53,
+   "p95_ms": 20.2,
+   "rows_returned": 3600
+  },
+  "downsample_1_tag_24h_1min": {
+   "median_ms": 65.34,
+   "p95_ms": 90.03,
+   "rows_returned": 1440
+  },
+  "downsample_1_tag_24h_1h": {
+   "median_ms": 64.2,
+   "p95_ms": 112.29,
+   "rows_returned": 24
+  },
+  "time_weighted_1_tag_24h": {
+   "median_ms": 147.87,
+   "p95_ms": 159.94,
+   "rows_returned": 1
+  },
+  "latest_all_tags": {
+   "median_ms": 1.1,
+   "p95_ms": 2.19,
+   "rows_returned": 40
+  },
+  "latest_all_tags_distinct_on": {
+   "median_ms": 1127.47,
+   "p95_ms": 1451.97,
+   "rows_returned": 40
+  }
+ }
+}

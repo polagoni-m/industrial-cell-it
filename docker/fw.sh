@@ -5,10 +5,12 @@
 #
 #   FW_RULES="502,20000=172.30.20.0/24"        ports=allowed source subnet
 #   FW_RULES="4840=172.30.30.0/24;8080=10.0.0.0/8"   several rules
+#   FW_RULES="44818=172.30.10.2,172.30.10.99;udp:44818,2222=172.30.10.2"
+#                                    several sources; udp: prefix = UDP ports
 #
-# For each rule: TCP to those ports is accepted from the subnet and from
-# loopback, and dropped (counted) from anywhere else. Other traffic is not
-# touched. The applied ruleset is printed to the log.
+# For each rule: TCP (or UDP) to those ports is accepted from the listed
+# sources and from loopback, and dropped (counted) from anywhere else. Other
+# traffic is not touched. The applied ruleset is printed to the log.
 set -eu
 if [ -n "${FW_RULES:-}" ]; then
     rules=""
@@ -17,9 +19,14 @@ if [ -n "${FW_RULES:-}" ]; then
     for r in ${FW_RULES}; do
         ports="${r%%=*}"
         net="${r#*=}"
-        rules="${rules}        tcp dport { ${ports} } ip saddr ${net} accept
+        proto=tcp
+        case "${ports}" in
+            udp:*) proto=udp; ports="${ports#udp:}" ;;
+            tcp:*) ports="${ports#tcp:}" ;;
+        esac
+        rules="${rules}        ${proto} dport { ${ports} } ip saddr { ${net} } accept
 "
-        drops="${drops}        tcp dport { ${ports} } counter drop
+        drops="${drops}        ${proto} dport { ${ports} } counter drop
 "
     done
     unset IFS

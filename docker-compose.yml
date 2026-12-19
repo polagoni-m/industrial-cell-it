@@ -8,6 +8,7 @@
 #   ops  L3   site operations    mes, historian, postgres          -> gw:5020, opcua:4840
 #   ctl  L2   cell control       plc, opcua, gw, dnp3-master
 #   fld  L1/0 field              plant I/O node, URSim simulator   <- plc (Modbus master)
+#                                EtherNet/IP conveyor drive        <- enip-scanner (in the PLC's namespace)
 #
 # Dual-homed boundary services (the conduits): mes (ent|ops), gw + opcua
 # (ops|ctl), plc (ctl|fld). Nothing else spans two zones.
@@ -62,7 +63,8 @@ services:
   # ------------------------------------------------------------ field (L1/0)
   plant:
     <<: *python
-    command: ["python", "-m", "cell.plant.server", "--robot-host", "ursim", "--seed", "${PLANT_SEED:-1}"]
+    command: ["python", "-m", "cell.plant.server", "--robot-host", "ursim", "--seed", "${PLANT_SEED:-1}",
+              "--shaft-port", "2300"]
     networks:
       fld: {ipv4_address: 172.30.10.10}
     healthcheck:
@@ -82,6 +84,31 @@ services:
       interval: 3s
       timeout: 3s
       retries: 60
+
+  # conveyor drive M1 with an EtherNet/IP adapter (OpENer stack + enip/conveyor_drive.c)
+  enip-drive:
+    build:
+      context: .
+      dockerfile: enip/Dockerfile
+    image: industrial-cell-it/enip-drive:dev
+    cap_add: [NET_ADMIN]
+    environment:
+      SHAFT_HOST: plant
+      SHAFT_PORT: "2300"
+      # explicit messaging, ListIdentity and Class 1 I/O only from the scanner
+      # (the PLC's field-side address) and the commissioning laptop (FAT)
+      FW_RULES: "44818=172.30.10.2,172.30.10.99;udp:44818,2222=172.30.10.2,172.30.10.99"
+    networks:
+      fld: {ipv4_address: 172.30.10.40}
+    depends_on:
+      plant:
+        condition: service_healthy
+    healthcheck:
+      # OpENer listens on the interface address, not on loopback
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/$(hostname -i)/44818"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
   robot-start:
     <<: *python
@@ -119,6 +146,22 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # EtherNet/IP scanner (originator) in the PLC's network namespace, like a
+  # communication module in the PLC rack: Class 1 I/O with the drive on the
+  # fld leg, %MW40..47 bridge to the OpenPLC Modbus server on 127.0.0.1:502
+  enip-scanner:
+    <<: *python
+    network_mode: "service:plc"
+    command: ["python", "-m", "cell.enip.scanner", "--adapter", "172.30.10.40", "--plc", "127.0.0.1",
+              "--rpi-ms", "${ENIP_RPI_MS:-10}", "--multiplier", "16",
+              "--events", "/audit/enip_events.jsonl", "--stats", "/audit/enip_stats.json"]
+    volumes: [audit:/audit]
+    depends_on:
+      plc:
+        condition: service_healthy
+      enip-drive:
+        condition: service_healthy
 
   pki-init:
     <<: *python
@@ -318,3 +361,12 @@ services:
     volumes: [./results/pcap:/pcap]
     command: ["timeout", "${CAPTURE_S:-20}", "tcpdump", "-i", "any", "-U", "-w", "/pcap/opcua_ns.pcap",
               "tcp port 4840"]
+  # EtherNet/IP between the scanner (PLC namespace) and the drive
+  capture-enip:
+    image: industrial-cell-it/capture:dev
+    profiles: ["capture"]
+    network_mode: "service:plc"
+    cap_add: [NET_RAW, NET_ADMIN]
+    volumes: ["${ENIP_PCAP_DIR:-./results/pcap}:/pcap"]
+    command: ["timeout", "${CAPTURE_S:-20}", "tcpdump", "-i", "any", "-U", "-w", "/pcap/${ENIP_PCAP:-enip_ns.pcap}",
+              "tcp port 44818 or udp port 44818 or udp port 2222"]

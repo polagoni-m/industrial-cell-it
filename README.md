@@ -16,6 +16,14 @@ from runs on one desktop and are committed under `results/`.
 
 ## Results (measured, committed)
 
+Each figure is from a single run on one desktop host (Docker Engine in WSL 2),
+measured on that host. A repeat run on the same PC while other heavy jobs were
+running (load average about 30 on 12 threads) passed the FAT 26/26 again but
+gave slower numbers: 3.96 s median place-to-place, OEE 0.6741 (two missed grips
+under load), E-stop to robot stop 208.6 ms median, `DISTINCT ON` 1193.66 ms vs
+LATERAL 0.66 ms. Those repeat files are not committed; treat the table as one
+sample, not a distribution.
+
 | What | Result | Source |
 |---|---|---|
 | Automated FAT | **26 / 26** items passed | `results/fat/FAT_report.md`, `fat_summary.json` |
@@ -28,10 +36,10 @@ from runs on one desktop and are committed under `results/`.
 | Robot pick timeout (5 % speed slider) | trips after 4.97 s (recipe 5.0 s) | FAT-RB-02 |
 | Robot program stopped → heartbeat alarm | 1.106 s (1 s watchdog) | FAT-RB-03 |
 | Zone reachability matrix (4 single-zone probes) | 68 flows, 12 open (all expected), 56 blocked, **0 violations** | `results/security/reachability_matrix.md` |
-| Modbus allow-list gateway | 25 denied requests logged, hash-chain verified | FAT-SEC-01 |
+| Modbus allow-list gateway | 6 forbidden request types refused with Modbus exceptions; audit log hash-chain verified (25 denied requests in the log, accumulated over all runs on that volume) | FAT-SEC-01 |
 | Historian, live cell | 13476 rows for 20 tags; heartbeat deadband keeps 1.8 % of samples (98.2% reduction) | `results/historian/historian_bench.json` |
 | Historian, 1,728,000-row backfill (20 tags × 24 h × 1 Hz) | COPY at 52,619 rows/s; 1 tag × 24 h → 1-min buckets in 65.34 ms (median) | same |
-| "Latest value of every tag" on 1.73 M rows | 1.1 ms with a LATERAL index probe vs 1127.47 ms with `DISTINCT ON` | same |
+| "Latest value of every tag" on 1.73 M rows | 1.1 ms with a LATERAL index probe vs 1127.47 ms with `DISTINCT ON` (same table, same 40 result rows, median of 10 warm-cache runs each) | same |
 | DNP3 master ↔ OpenPLC outstation | 96 points per poll, round trip 0.68 ms | FAT-COM-01 |
 
 Every number in this README that comes from a result file is listed in

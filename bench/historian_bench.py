@@ -101,6 +101,7 @@ def main() -> None:
             "downsample_1_tag_24h_1h": timed(lambda: queries.downsample(conn, "synthetic.T05", base, day1, "1 hour")),
             "time_weighted_1_tag_24h": timed(lambda: queries.time_weighted(conn, "synthetic.T05", base, day1)),
             "latest_all_tags": timed(lambda: queries.latest(conn), n=10),
+            "latest_all_tags_distinct_on": timed(lambda: queries.latest(conn, distinct_on=True), n=10),
         }
         conn.execute("DELETE FROM sample WHERE tag_id = ANY(%s)", (ids,))
         conn.execute("DELETE FROM tag WHERE id = ANY(%s)", (ids,))

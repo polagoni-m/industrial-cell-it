@@ -25,7 +25,18 @@ WHERE t.path = %(tag)s AND s.ts >= %(t0)s AND s.ts < %(t1)s AND s.quality = 0
 GROUP BY bucket ORDER BY bucket
 """
 
+# latest value per tag: one backward index probe per tag on (tag_id, ts)
 LATEST = """
+SELECT t.path, s.ts, s.value, s.quality
+FROM tag t CROSS JOIN LATERAL (
+  SELECT ts, value, quality FROM sample
+  WHERE tag_id = t.id ORDER BY ts DESC LIMIT 1
+) s
+ORDER BY t.id
+"""
+
+# the obvious form; it sorts/scans the whole table (kept for the benchmark)
+LATEST_DISTINCT_ON = """
 SELECT DISTINCT ON (s.tag_id) t.path, s.ts, s.value, s.quality
 FROM sample s JOIN tag t ON t.id = s.tag_id
 ORDER BY s.tag_id, s.ts DESC
@@ -51,8 +62,8 @@ def downsample(conn: psycopg.Connection, tag: str, t0: datetime, t1: datetime, b
     return conn.execute(DOWNSAMPLE, {"tag": tag, "t0": t0, "t1": t1, "bucket": bucket}).fetchall()
 
 
-def latest(conn: psycopg.Connection) -> list[tuple]:
-    return conn.execute(LATEST).fetchall()
+def latest(conn: psycopg.Connection, distinct_on: bool = False) -> list[tuple]:
+    return conn.execute(LATEST_DISTINCT_ON if distinct_on else LATEST).fetchall()
 
 
 def time_weighted(conn: psycopg.Connection, tag: str, t0: datetime, t1: datetime) -> float | None:

@@ -305,12 +305,23 @@ class Scanner:
         if s is None:
             return
         if send_close and fo is not None:
-            try:
-                r = s.forward_close(fo)
-                self.counters["forward_close"] += 1
-                self.event("forward_close", status=r.status, text=c.status_text(r.status, r.ext_status))
-            except (OSError, c.EnipError) as e:
-                self.event("forward_close_failed", error=str(e))
+            # The adapter drops a TCP session that carried no explicit message for its
+            # encapsulation inactivity timeout (OpENer: 120 s), so the session opened for the
+            # Forward Open is usually gone by now: retry the Forward Close on a new session.
+            for attempt in (1, 2):
+                try:
+                    if attempt == 2:
+                        s.close()
+                        s = Session(self.adapter)
+                        s.open()
+                    r = s.forward_close(fo)
+                    self.counters["forward_close"] += 1
+                    self.event("forward_close", status=r.status, text=c.status_text(r.status, r.ext_status),
+                               new_session=attempt == 2)
+                    break
+                except (OSError, c.EnipError) as e:
+                    if attempt == 2:
+                        self.event("forward_close_failed", error=str(e))
         s.close()
 
     def manage(self) -> None:

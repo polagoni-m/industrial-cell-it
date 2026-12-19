@@ -119,7 +119,7 @@ class PlantModel:
         run = self.coil("m1_run") and self.drive_powered and not self.faults.overload
         target = float(self.hregs[iomap.PLANT["m1_speed_sp"].index]) if run else 0.0
         self.speed += (target - self.speed) * min(1.0, dt / p.speed_tau)
-        if abs(self.speed) < 0.5 and target == 0.0:
+        if abs(self.speed) < 2.0 and target == 0.0:
             self.speed = 0.0
         if run:
             self._run_t += dt
@@ -155,7 +155,7 @@ class PlantModel:
         else:
             defect = self.rng.random() < self.p.defect_rate
         temp = (self.p.temp_bad if defect else self.p.temp_good) + self.rng.uniform(-0.4, 0.4)
-        part = Part(self.next_id, 0.0, defect, temp)
+        part = Part(self.next_id, self.p.entry_eye, defect, temp)
         self.next_id += 1
         self.released += 1
         self.parts.append(part)

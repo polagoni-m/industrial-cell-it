@@ -1,51 +1,76 @@
 {
- "what": "clock rate of the WSL 2 VM that runs Docker, checked by hand right after the 10-minute I/O run",
- "method": "python in the VM sleeps 60 s and prints time.monotonic() and time.time() deltas; the Windows host clock is read before and after the call",
- "measured_at": "2026-12-19 13:52 UTC",
- "vm_monotonic_s": 60.0,
- "vm_realtime_s": 67.174,
- "host_wall_s": 66.815,
- "vm_clock_rate_vs_host": 0.898,
- "pcap_clock_steps": {
-  "count": 19,
-  "each_s": "3.472 to 3.626",
-  "total_s": 68.168,
-  "period_s": "about 36",
-  "missing_sequence_numbers": 0
+ "what": "clock rate of the WSL 2 VM that runs Docker, checked right before and right after the committed FAT, kill test and 10-minute I/O run",
+ "method": "python in the VM sleeps 60 s and compares CLOCK_MONOTONIC (used by the scanner, OpENer timers) with the unadjusted CLOCK_MONOTONIC_RAW; adjtimex() read-only for the kernel tick and frequency",
+ "clean_check": {
+  "before": {
+   "adjtimex_tick": 9933,
+   "adjtimex_freq_ppm": 17.4,
+   "monotonic_s": 60.000131,
+   "monotonic_raw_s": 60.027313,
+   "mono_vs_raw_ppm": -452.8
+  },
+  "after": {
+   "adjtimex_tick": 9922,
+   "adjtimex_freq_ppm": 72.0,
+   "monotonic_s": 60.000496,
+   "monotonic_raw_s": 60.080688,
+   "mono_vs_raw_ppm": -1334.7
+  },
+  "max_abs_ppm": 1335,
+  "accept_if_within_ppm": 2000,
+  "note": "ordinary time-sync slewing, not rescaled: at the worst 1335 ppm a 10 ms interval moves by about 0.013 ms and a 170 ms kill-test time by about 0.2 ms"
  },
- "consequence": "all timing in results/ is in the VM's own clock; at this rate a 10 ms RPI in the VM is about 11.1 ms of host wall time, and the realtime clock (tcpdump timestamps) is stepped forward every ~36 s to catch up",
- "recheck": {
-  "what": "independent recheck on the same PC later the same day",
-  "short": {
-   "method": "7 samples 20 s apart: Windows UTC clock around a wsl call that prints CLOCK_MONOTONIC, CLOCK_REALTIME and CLOCK_MONOTONIC_RAW",
-   "host_s": 121.01,
-   "vm_monotonic_s": 108.896,
-   "vm_monotonic_raw_s": 120.995,
-   "vm_monotonic_over_host": 0.9,
-   "vm_realtime_minus_host_s": [
-    2.73,
-    0.71,
-    2.27,
-    0.26,
-    1.83,
-    -0.23,
-    1.33
-   ]
-  },
-  "long_run": {
-   "method": "scanner O->T packet counter over a 4001 s window timed with CLOCK_MONOTONIC_RAW and CLOCK_MONOTONIC in the VM",
-   "raw_s": 4001.067,
-   "monotonic_s": 3601.608,
-   "vm_monotonic_over_raw": 0.9002,
-   "o_t_packets": 360112,
-   "packets_per_raw_s": 90.004,
-   "packets_per_monotonic_s": 99.986,
-   "o_t_period_host_ms": 11.111,
-   "t_o_lost": 0,
-   "timeouts": 0
-  },
-  "cause": "adjtimex() in the VM reports tick 9000 (nominal 10000) and freq 0: the kernel slews CLOCK_MONOTONIC and CLOCK_REALTIME to 0.900 of the TSC rate; CLOCK_MONOTONIC_RAW is not adjusted; the realtime clock is then stepped forward about every 36 s",
-  "consequence": "a configured 10 ms RPI and 160 ms connection timeout are 11.1 ms and about 178 ms of host time; counts, losses and relative jitter are unaffected",
-  "after_vm_restart": "after the WSL VM was restarted later that day, adjtimex reported tick 10000 again: the slow clock was a VM state, not a property of the code; the committed runs were all made while it was 9000"
+ "history": {
+  "note": "an earlier set of runs on this branch was made while the VM kernel tick was 9000 (clock at 0.900 of real time); those results were replaced by the runs checked above",
+  "earlier_check": {
+   "method": "python in the VM sleeps 60 s and prints time.monotonic() and time.time() deltas; the Windows host clock is read before and after the call",
+   "measured_at": "2026-12-19 13:52 UTC",
+   "vm_monotonic_s": 60.0,
+   "vm_realtime_s": 67.174,
+   "host_wall_s": 66.815,
+   "vm_clock_rate_vs_host": 0.898,
+   "pcap_clock_steps": {
+    "count": 19,
+    "each_s": "3.472 to 3.626",
+    "total_s": 68.168,
+    "period_s": "about 36",
+    "missing_sequence_numbers": 0
+   },
+   "consequence": "all timing in results/ is in the VM's own clock; at this rate a 10 ms RPI in the VM is about 11.1 ms of host wall time, and the realtime clock (tcpdump timestamps) is stepped forward every ~36 s to catch up",
+   "recheck": {
+    "what": "independent recheck on the same PC later the same day",
+    "short": {
+     "method": "7 samples 20 s apart: Windows UTC clock around a wsl call that prints CLOCK_MONOTONIC, CLOCK_REALTIME and CLOCK_MONOTONIC_RAW",
+     "host_s": 121.01,
+     "vm_monotonic_s": 108.896,
+     "vm_monotonic_raw_s": 120.995,
+     "vm_monotonic_over_host": 0.9,
+     "vm_realtime_minus_host_s": [
+      2.73,
+      0.71,
+      2.27,
+      0.26,
+      1.83,
+      -0.23,
+      1.33
+     ]
+    },
+    "long_run": {
+     "method": "scanner O->T packet counter over a 4001 s window timed with CLOCK_MONOTONIC_RAW and CLOCK_MONOTONIC in the VM",
+     "raw_s": 4001.067,
+     "monotonic_s": 3601.608,
+     "vm_monotonic_over_raw": 0.9002,
+     "o_t_packets": 360112,
+     "packets_per_raw_s": 90.004,
+     "packets_per_monotonic_s": 99.986,
+     "o_t_period_host_ms": 11.111,
+     "t_o_lost": 0,
+     "timeouts": 0
+    },
+    "cause": "adjtimex() in the VM reports tick 9000 (nominal 10000) and freq 0: the kernel slews CLOCK_MONOTONIC and CLOCK_REALTIME to 0.900 of the TSC rate; CLOCK_MONOTONIC_RAW is not adjusted; the realtime clock is then stepped forward about every 36 s",
+    "consequence": "a configured 10 ms RPI and 160 ms connection timeout are 11.1 ms and about 178 ms of host time; counts, losses and relative jitter are unaffected",
+    "after_vm_restart": "after the WSL VM was restarted later that day, adjtimex reported tick 10000 again: the slow clock was a VM state, not a property of the code; the committed runs were all made while it was 9000"
+   }
+  }
  }
 }

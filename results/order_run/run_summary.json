@@ -1,24 +1,24 @@
 {
- "work_order": 3,
+ "work_order": 6,
  "qty": 120,
  "belt_speed_mm_s": 500,
  "ideal_cycle_s_assumed": 3.6,
- "recipe_release_ms": 30.5,
- "wall_time_s": 534.2,
+ "recipe_release_ms": 27.8,
+ "wall_time_s": 485.1,
  "mes_good": 109,
  "mes_scrap": 11,
  "oee": {
-  "planned_s": 533.2719,
-  "run_s": 507.8868,
-  "down_s": 25.3851,
+  "planned_s": 484.8715,
+  "run_s": 463.162,
+  "down_s": 21.7095,
   "total": 120,
   "good": 109,
   "scrap": 11,
   "ideal_cycle_s": 3.6,
-  "availability": 0.9524,
-  "performance": 0.8506,
+  "availability": 0.9552,
+  "performance": 0.9327,
   "quality": 0.9083,
-  "oee": 0.7358
+  "oee": 0.8093
  },
  "plant_bins": {
   "good": 109,
@@ -32,22 +32,22 @@
  "missed_grips": 0,
  "parts_tracked": 120,
  "part_cycle_s": {
-  "median": 5.62,
-  "p95": 5.645,
-  "max": 28.62
+  "median": 5.68,
+  "p95": 5.735,
+  "max": 28.77
  },
  "place_interval_s": {
-  "median": 3.79,
-  "p95": 3.805,
+  "median": 3.825,
+  "p95": 3.871,
   "n": 118
  },
- "throughput_parts_per_h_steady": 950.3,
- "throughput_parts_per_h_overall": 808.7,
- "rtde_samples": 11977,
+ "throughput_parts_per_h_steady": 939.5,
+ "throughput_parts_per_h_overall": 890.5,
+ "rtde_samples": 12082,
  "disturbance": {
   "at_part": 60,
   "guard_open_s": 20.0,
-  "t_open": 1797687810.7257104,
+  "t_open": 1797702610.6985428,
   "plc_alarms": 2,
   "robot_status_at_fault": 2
  }

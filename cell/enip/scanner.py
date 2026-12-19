@@ -6,7 +6,9 @@ the drive sees the PLC's field-side address as the originator, and the
 bridge reaches the OpenPLC Modbus server on 127.0.0.1:502.
 
 Threads
-  * connection manager: TCP session (RegisterSession), Forward Open with
+  * connection manager: TCP session (RegisterSession), identity check
+    (Get_Attributes_All on the Identity object: device type and product
+    code must match), Forward Open with
     O->T / T->O point-to-point Class 1 connections at the configured RPI,
     re-opens after a timeout or rejection (once per second);
   * producer: one O->T datagram per RPI on an absolute schedule (CIP
@@ -47,6 +49,7 @@ logging.getLogger("pymodbus").setLevel(logging.CRITICAL)
 
 VENDOR_ID = 0  # no ODVA vendor id: simulation
 ORIG_SERIAL = 0x1C17_0001
+EXPECTED_KEY = (43, 1)  # identity device type (generic, keyable) and product code of the drive
 
 
 class Session:
@@ -256,6 +259,16 @@ class Scanner:
         s = Session(self.adapter)
         try:
             s.open()
+            # identity check before connecting (a software electronic key)
+            r = s.request(c.mr_request(c.SVC_GET_ATTRIBUTES_ALL, c.epath(c.CLASS_IDENTITY, 1)))
+            if not r.ok:
+                raise c.EnipError(f"identity read failed: {c.status_text(r.status, r.ext_status)}")
+            ident = c.parse_identity_attrs(r.data)
+            if (ident.device_type, ident.product_code) != EXPECTED_KEY:
+                s.close()
+                self.event("identity_mismatch", device_type=ident.device_type, product_code=ident.product_code,
+                           expected=list(EXPECTED_KEY))
+                return False
             t0 = time.perf_counter()
             r = s.forward_open(fo)
             rtt = (time.perf_counter() - t0) * 1000
@@ -279,7 +292,8 @@ class Scanner:
             self.counters["forward_open_ok"] += 1
         self.event("forward_open_ok", session=s.session, o_t_conn_id=r.o_t_conn_id, t_o_conn_id=r.t_o_conn_id,
                    conn_serial=r.conn_serial, o_t_api_us=r.o_t_api_us, t_o_api_us=r.t_o_api_us,
-                   rpi_us=self.rpi_us, timeout_multiplier=self.multiplier, rtt_ms=round(rtt, 3))
+                   rpi_us=self.rpi_us, timeout_multiplier=self.multiplier, rtt_ms=round(rtt, 3),
+                   product=ident.product_name, serial=ident.serial)
         return True
 
     def close_connection(self, send_close: bool = True) -> None:

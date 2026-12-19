@@ -187,6 +187,15 @@ def test_assembly_numbers_and_sizes_match_the_c_source():
         assert py == _define(cname), cname
 
 
+def test_scanner_identity_key_matches_the_adapter_build():
+    from cell.enip.scanner import EXPECTED_KEY
+
+    dockerfile = (ROOT / "enip" / "Dockerfile").read_text()
+    assert f"-DOpENer_Device_Config_Device_Type={EXPECTED_KEY[0]}" in dockerfile
+    assert f"-DOpENer_Device_Config_Product_Code={EXPECTED_KEY[1]}" in dockerfile
+    assert "-DOpENer_Device_Config_Vendor_Id=0" in dockerfile  # no vendor id borrowed from a real company
+
+
 def test_status_word_offsets_match_the_c_source():
     offs = [int(o) for o in re.findall(r"put_u16\(g_status, (\d+),", C_SRC)]
     assert offs == list(range(0, d.ASM_STATUS_SIZE, 2))

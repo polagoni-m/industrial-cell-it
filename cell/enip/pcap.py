@@ -32,6 +32,7 @@ from pathlib import Path
 from cell.enip import codec as c
 
 LINKTYPE_ETHERNET, LINKTYPE_LINUX_SLL, LINKTYPE_LINUX_SLL2 = 1, 113, 276
+HIST_BIN_MS, HIST_BINS = 0.1, 300
 
 
 @dataclass
@@ -223,6 +224,10 @@ def io_timing(io: list[tuple[Frame, c.IoPacket]], o_t_ids: set[int], rpi_ms: flo
         }
         if rpi_ms:
             out[f"{direction} 0x{cid:08X}"]["intervals_over_1_5_rpi"] = sum(1 for x in iv if x > 1.5 * rpi_ms)
+        hist = [0] * (HIST_BINS + 1)  # 0.1 ms bins up to 30 ms, last bin = overflow
+        for x in iv:
+            hist[min(HIST_BINS, int(x / HIST_BIN_MS))] += 1
+        out[f"{direction} 0x{cid:08X}"]["hist_0_1ms_to_30ms"] = hist
     return out
 
 
@@ -265,7 +270,8 @@ def markdown(path: Path, max_io_rows: int = 4) -> str:
         lines.append(f"| {(f.ts - t0) * 1000:.3f} | {f.src} -> {f.dst} | 0x{p.conn_id:08X} | {p.encap_seq} | "
                      f"{p.cip_seq} | {ri} | {data.hex(' ')} |")
     lines += ["", "Per-direction timing from capture timestamps:", "", "```",
-              json.dumps(io_timing(io, o_t_ids, _rpi_ms(explicit)), indent=1), "```", ""]
+              json.dumps({k: {kk: vv for kk, vv in v.items() if not kk.startswith("hist")}
+                          for k, v in io_timing(io, o_t_ids, _rpi_ms(explicit)).items()}, indent=1), "```", ""]
     return "\n".join(lines)
 
 

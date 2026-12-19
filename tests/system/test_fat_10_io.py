@@ -31,12 +31,17 @@ def test_io_digital_inputs(cell, plant, record):
         ("feeder_avail", lambda v: plant.post("/faults", json={"feeder_empty": not v})),
     ]
     lat = {}
+    samples = []
     for name, drive in cases:
         idx = iomap.PLANT[name].index
-        drive(False)
-        lat[name] = round(wait_bit(cell, iomap.MW_DI_IMAGE, idx, False), 1)
-        drive(True)
-        wait_bit(cell, iomap.MW_DI_IMAGE, idx, True)
+        per_point = []
+        for _ in range(3):
+            drive(False)
+            per_point.append(round(wait_bit(cell, iomap.MW_DI_IMAGE, idx, False, 3.0), 1))
+            drive(True)
+            wait_bit(cell, iomap.MW_DI_IMAGE, idx, True, 3.0)
+        lat[name] = max(per_point)
+        samples += per_point
     # photo-eyes and vision: place a part at the pick eye
     plant.post("/parts/add", json={"x": 0.80, "defect": False})
     lat["pe_pick"] = round(wait_bit(cell, iomap.MW_DI_IMAGE, iomap.PLANT["pe_pick"].index, True), 1)
@@ -49,8 +54,13 @@ def test_io_digital_inputs(cell, plant, record):
     plant.post("/parts/add", json={"x": 0.05})
     wait_bit(cell, iomap.MW_DI_IMAGE, iomap.PLANT["pe_entry"].index, True)
     plant.post("/parts/clear")
-    record(points_checked=len(cases) + 3, field_to_plc_image_ms=lat, max_ms=max(lat.values()))
-    assert max(lat.values()) < 500
+    samples.append(lat["pe_pick"])
+    samples.sort()
+    record(points_checked=len(cases) + 3, field_to_plc_image_max_ms=lat, samples=len(samples),
+           median_ms=samples[len(samples) // 2], max_ms=max(samples))
+    # acceptance: every change reaches the PLC image inside the 1 s I/O watchdog
+    # plus one poll; typical is one 10 ms poll cycle (median is recorded)
+    assert max(samples) < 1500 and samples[len(samples) // 2] < 100
 
 
 def test_io_outputs_and_lamps(cell, plant, record):

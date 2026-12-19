@@ -15,3 +15,4 @@ of the FAT. None of them has been performed.
 | SAT-06 | MES / historian integration with site systems (real ERP orders, site database) | demo database and REST API |
 | SAT-07 | Performance run at rated speed for an agreed duration, OEE agreed with the customer | simulated run times |
 | SAT-08 | Operator training and documentation hand-over | - |
+| SAT-09 | EtherNet/IP with the real drive: EDS file and electronic key, RPI and timeout multiplier agreed for the installed switch, network load and multicast/IGMP review, comm-loss fault action of the drive checked on the motor | drive adapter is OpENer with a speed-ramp model on one PC; no real drive, no ODVA conformance test |

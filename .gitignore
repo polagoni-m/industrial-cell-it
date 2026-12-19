@@ -10,3 +10,6 @@ __pycache__/
 *.key
 *.crt
 runtime/
+# raw EtherNet/IP run capture and kill-test handshake files (not committed)
+results/enip/raw/
+results/enip/.sync/

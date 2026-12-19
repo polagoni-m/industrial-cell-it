@@ -247,7 +247,7 @@ class Gateway:
                                      result="exception" if resp[7] & 0x80 else "ok")
                 writer.write(resp)
                 await writer.drain()
-        except (OSError, TimeoutError, asyncio.TimeoutError, asyncio.IncompleteReadError) as e:
+        except (OSError, TimeoutError, asyncio.IncompleteReadError) as e:
             self.audit.write("error", client_ip=peer, client=name, reason=type(e).__name__)
         finally:
             for w in (writer, up_w):

@@ -48,6 +48,8 @@ def test_al_trip_and_reset(cell, plant, record, fid, fault, name, running, persi
 def test_al_feeder_empty_warning(cell, plant, record):
     """FAT-AL-04 Feeder empty is a non-latching warning: the cell waits and continues when parts return."""
     plant.post("/faults", json={"feeder_empty": True})
+    # start only once the PLC input image shows the empty magazine
+    cell.wait_for(lambda s: not (s["H_DiImage"] >> iomap.PLANT["feeder_avail"].index) & 1, 2, 0.01)
     cell.command(iomap.CMD_START)
     st = cell.wait_for(lambda s: alarm(s, "FEEDER_EMPTY"), 10)
     assert st["state_name"] == "RUNNING" and st["H_AlarmsLatched"] == 0

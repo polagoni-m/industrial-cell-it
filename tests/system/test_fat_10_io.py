@@ -69,6 +69,8 @@ def test_io_outputs_and_lamps(cell, plant, record):
     red_ms = (time.perf_counter() - t0) * 1000
     assert c["lamp_red"] and horn
     plant.post("/faults/clear")
+    # reset only once the healthy overload contact is back in the input image
+    wait_bit(cell, iomap.MW_DI_IMAGE, iomap.PLANT["m1_ol_ok"].index, True)
     cell.command(iomap.CMD_RESET)
     cell.wait_for(lambda st: st["state_name"] == "IDLE", 5)
     record(fault_to_red_lamp_ms=round(red_ms, 1))

@@ -106,7 +106,7 @@ def test_es_reset_needs_released_estop_then_recovers(plc, plant, record):
 
 def test_es_estop_during_conveyor_transport(plc, plant, record):
     """FAT-ES-03 E-stop while the conveyor runs: PLC drops the drive run output (measured at the I/O node), 5 repeats."""
-    plant.post("/reset")  # clears the plant's latency probes
+    lat = []
     for _ in range(5):
         clean_cell(plc, plant, qty=2)
         plc.command(iomap.CMD_START)
@@ -115,7 +115,8 @@ def test_es_estop_during_conveyor_transport(plc, plant, record):
         plant.post("/panel", json={"estop_pressed": True})
         plc.wait_for(lambda s: s["state_name"] == "ESTOP", 3, 0.01)
         time.sleep(0.3)
+        # clean_cell resets the plant (and its latency probes), so read each repeat now
+        lat += plant.get("/latency").json()["estop_to_m1_off_ms"]
         plant.post("/panel", json={"estop_pressed": False})
-    lat = plant.get("/latency").json()["estop_to_m1_off_ms"]
     record(estop_to_run_output_off_ms=lat, median_ms=statistics.median(lat), max_ms=max(lat))
     assert len(lat) == 5 and max(lat) < 200

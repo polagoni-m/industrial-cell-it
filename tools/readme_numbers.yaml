@@ -38,19 +38,19 @@ numbers:
   - {file: results/historian/historian_bench.json, path: synthetic_queries.latest_all_tags.median_ms, fmt: "{} ms with a LATERAL"}
   - {file: results/historian/historian_bench.json, path: synthetic_queries.latest_all_tags_distinct_on.median_ms, fmt: "vs {} ms with"}
   # EtherNet/IP (branch ext-ethernetip)
-  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.packets", fmt: "O→T {:,} datagrams"}
-  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x19527160.packets", fmt: "T→O {:,};"}
-  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.lost_by_sequence", fmt: "**{} lost**"}
-  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.interval_ms.p99", fmt: "O→T 10.0 / {} /"}
-  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.interval_ms.max", fmt: "/ {} ms, T→O"}
-  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x19527160.interval_ms.p99", fmt: "T→O 10.0 / {} /"}
-  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x19527160.interval_ms.max", fmt: "/ {} ms (19"}
-  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.interval_ms.p50", fmt: "O→T {} / 10.086"}
-  - {file: results/enip/vm_clock_check.json, path: recheck.long_run.vm_monotonic_over_raw, fmt: "at\n{:.3f} of real time"}
-  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.clock_steps.count", fmt: "({} VM clock steps"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0x15930014.packets", fmt: "O→T {:,} datagrams"}
+  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x688D5962.packets", fmt: "T→O {:,};"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0x15930014.lost_by_sequence", fmt: "**{} lost**"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0x15930014.interval_ms.p99", fmt: "O→T 10.00 / {:.2f} /"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0x15930014.interval_ms.max", fmt: "/ {:.2f} ms, T→O"}
+  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x688D5962.interval_ms.p99", fmt: "T→O 10.00 / {:.2f} /"}
+  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x688D5962.interval_ms.max", fmt: "/ {:.2f} ms (5 intervals"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0x15930014.interval_ms.p50", fmt: "O→T {:.2f} / 10.10"}
+  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x688D5962.interval_ms.p50", fmt: "T→O {:.2f} / 11.04"}
   - {file: results/enip/rpi_run.json, path: scanner.counters.t_o_packets, fmt: "{:,} T→O packets"}
-  - {file: results/enip/rpi_run.json, path: scanner.t_o_interval.std_ms, fmt: "T→O interval std {} ms"}
-  - {file: results/enip/rpi_run.json, path: scanner.t_o_interval.max_ms, fmt: "max {} ms | same |"}
+  - {file: results/enip/rpi_run.json, path: scanner.t_o_interval.std_ms, fmt: "T→O interval std {:.2f} ms"}
+  - {file: results/enip/rpi_run.json, path: scanner.t_o_interval.max_ms, fmt: "max {:.2f} ms | same |"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0x15930014.intervals_over_1_5_rpi", fmt: "({} intervals above 15 ms"}
   - {file: results/enip/kill_test.json, path: summary.timeout_event_ms.median, fmt: "scanner timeout median {} ms"}
   - {file: results/enip/kill_test.json, path: summary.plc_faulted_ms.median, fmt: "ENIP_COMM_LOST median {} ms"}
   - {file: results/enip/kill_test.json, path: summary.coil_off_ms.median, fmt: "output off median {} ms"}

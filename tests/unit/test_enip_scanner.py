@@ -151,7 +151,10 @@ def test_readme_kill_test_silence_range_matches_results():
 
 def test_readme_clock_rate_matches_the_clock_check():
     clk = json.loads((ROOT / "results" / "enip" / "vm_clock_check.json").read_text())
-    assert f"{clk['vm_monotonic_s']} s in the VM = {clk['host_wall_s']:.1f} s on the host" in README
+    checks = [clk["clean_check"][k]["mono_vs_raw_ppm"] for k in ("before", "after")]
+    assert clk["clean_check"]["max_abs_ppm"] == max(round(abs(p)) for p in checks) <= 2000
+    assert f"unadjusted monotonic clock before and after the runs: within {clk['clean_check']['max_abs_ppm']} ppm" in \
+        " ".join(README.split())
 
 
 def test_scanner_io_packet_layout_is_what_the_drive_expects():

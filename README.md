@@ -27,39 +27,31 @@ other heavy jobs were running (load average about 30 on 12 threads) passed
 again but gave slower numbers: 3.96 s median place-to-place, OEE 0.6741 (two
 missed grips under load), E-stop to robot stop 208.6 ms median, `DISTINCT ON`
 1193.66 ms vs LATERAL 0.66 ms. Those repeat files are not committed; treat the
-table as one sample, not a distribution. All times are in the clock of the WSL 2
-VM, and that clock ran 10 % slow: checked by hand after the EtherNet/IP run
-(60.0 s in the VM = 66.8 s on the host) and again later over 121 s and over
-4001 s (`results/enip/vm_clock_check.json`). The VM kernel's tick was 9000
-instead of 10000 (adjtimex), so CLOCK_MONOTONIC and CLOCK_REALTIME ran at
-0.900 of real time while the unadjusted CLOCK_MONOTONIC_RAW agreed with the
-Windows clock. The scanner, OpENer and tcpdump all use the slowed clocks, so
-the 10 ms RPI below is 10 ms of VM time: in host time the I/O ran at 90.0
-datagrams/s (one per 11.1 ms) and the 160 ms timeout is about 178 ms. Divide
-a time in this table by 0.90 for host time; packet counts, losses and jitter
-relative to the RPI do not depend on it.
+table as one sample, not a distribution. Clock rate checked against the
+unadjusted monotonic clock before and after the runs: within 1335 ppm
+(`results/enip/vm_clock_check.json`).
 
 | What | Result | Source |
 |---|---|---|
 | Automated FAT | **30 / 30** items passed | `results/fat/FAT_report.md`, `fat_summary.json` |
-| 120-part work order (MES → PLC → robot, conveyor on the EtherNet/IP drive) | 109 good, 11 scrap, OEE **0.7358** (A 0.9524 × P 0.8506 × Q 0.9083) | `results/order_run/run_summary.json` |
-| Place-to-place interval, steady state | median **3.79 s**, 950.3 parts/h; 808.7 parts/h over the whole order incl. a 20 s guard stop | same |
-| Part cycle (feeder release → placed) | median 5.62 s | same |
-| E-stop → PLC drops conveyor run output (5 repeats) | median 35.1 ms, max 39.8 ms | `results/fat/measurements.json` FAT-ES-03 |
-| E-stop → robot TCP stopped (RTDE, 5 repeats) | median 185.3 ms, max 188.7 ms | FAT-ES-01 |
+| 120-part work order (MES → PLC → robot, conveyor on the EtherNet/IP drive) | 109 good, 11 scrap, OEE **0.8093** (A 0.9552 × P 0.9327 × Q 0.9083) | `results/order_run/run_summary.json` |
+| Place-to-place interval, steady state | median **3.825 s**, 939.5 parts/h; 890.5 parts/h over the whole order incl. a 20 s guard stop | same |
+| Part cycle (feeder release → placed) | median 5.68 s | same |
+| E-stop → PLC drops conveyor run output (5 repeats) | median 41.1 ms, max 43.0 ms | `results/fat/measurements.json` FAT-ES-03 |
+| E-stop → robot TCP stopped (RTDE, 5 repeats) | median 189.6 ms, max 198.0 ms | FAT-ES-01 |
 | Field input → PLC input image | median 21.0 ms | FAT-IO-01 |
 | Robot pick timeout (5 % speed slider) | trips after 4.97 s (recipe 5.0 s) | FAT-RB-02 |
-| Robot program stopped → heartbeat alarm | 1.14 s (1 s watchdog) | FAT-RB-03 |
+| Robot program stopped → heartbeat alarm | 1.122 s (1 s watchdog) | FAT-RB-03 |
 | Zone reachability matrix (4 single-zone probes, TCP + UDP) | 76 flows, 12 open (all expected), 64 blocked, **0 violations**; UDP 44818/2222 to the drive from the field probe: 21 datagrams sent, 21 counted by the drive's nftables drop rule | `results/security/reachability_matrix.md`, `udp_drop_counters.json` |
-| Modbus allow-list gateway | 6 forbidden request types refused with Modbus exceptions; audit log hash-chain verified (12 denied requests in the log, accumulated over all runs on that volume) | FAT-SEC-01 |
+| Modbus allow-list gateway | 6 forbidden request types refused with Modbus exceptions; audit log hash-chain verified (18 denied requests in the log, accumulated over all runs on that volume) | FAT-SEC-01 |
 | Historian, live cell | 13476 rows for 20 tags; heartbeat deadband keeps 1.8 % of samples (98.2% reduction) | `results/historian/historian_bench.json` |
 | Historian, 1,728,000-row backfill (20 tags × 24 h × 1 Hz) | COPY at 52,619 rows/s; 1 tag × 24 h → 1-min buckets in 65.34 ms (median) | same |
 | "Latest value of every tag" on 1.73 M rows | 1.1 ms with a LATERAL index probe vs 1127.47 ms with `DISTINCT ON` (same table, same 40 result rows, median of 10 warm-cache runs each) | same |
-| DNP3 master ↔ OpenPLC outstation | 96 points per poll, round trip 0.33 ms | FAT-COM-01 |
-| EtherNet/IP Class 1 I/O, scanner ↔ drive, RPI 10 ms, ~10 min during the 120-part order (wire, tcpdump) | O→T 59,898 datagrams, T→O 59,897; **0 lost** by sequence number in both directions; interval p50 / p99 / max: O→T 10.0 / 10.086 / 13.348 ms, T→O 10.0 / 10.807 / 13.801 ms (19 VM clock steps left out, see below) | `results/enip/rpi_run.json` |
-| Same run, scanner's own view (monotonic clock) | 60,445 T→O packets, 0 lost, 0 timeouts; T→O interval std 0.205 ms, max 13.812 ms | same |
-| Drive adapter killed while the conveyor runs (5 repeats) | scanner timeout median 153.8 ms after the kill (limit 160 ms = RPI × 16; T→O silence when it fired 162.75-163.42 ms, the clock starts at the last packet, a few ms before Docker records the kill); PLC FAULTED with ENIP_COMM_LOST median 167.5 ms; conveyor run output off median 174.3 ms, max 180.0 ms; drive restart → new Forward Open median 799.8 ms | `results/enip/kill_test.json` |
-| EtherNet/IP FAT items | Forward Open round trip 0.32 ms; speed reference 450 mm/s → drive actual 450 mm/s → belt 449.9 mm/s; 5 wrong Forward Opens / writes rejected with the expected CIP status | FAT-EIP-01..04 |
+| DNP3 master ↔ OpenPLC outstation | 96 points per poll, round trip 0.36 ms | FAT-COM-01 |
+| EtherNet/IP Class 1 I/O, scanner ↔ drive, RPI 10 ms, ~10 min during the 120-part order (wire, tcpdump) | O→T 59,895 datagrams, T→O 59,898; **0 lost** by sequence number in both directions; interval p50 / p99 / max: O→T 10.00 / 10.10 / 30.15 ms, T→O 10.00 / 11.04 / 30.93 ms (5 intervals above 15 ms in each direction, none with a missing sequence number) | `results/enip/rpi_run.json` |
+| Same run, scanner's own view (monotonic clock) | 60,348 T→O packets, 0 lost, 0 timeouts; T→O interval std 0.28 ms, max 30.93 ms | same |
+| Drive adapter killed while the conveyor runs (5 repeats) | scanner timeout median 154.2 ms after the kill (limit 160 ms = RPI × 16; T→O silence when it fired 162.88-164.11 ms, the clock starts at the last packet, a few ms before Docker records the kill); PLC FAULTED with ENIP_COMM_LOST median 172.6 ms; conveyor run output off median 175.9 ms, max 182.3 ms; drive restart → new Forward Open median 1653.4 ms | `results/enip/kill_test.json` |
+| EtherNet/IP FAT items | Forward Open round trip 0.311 ms; speed reference 450 mm/s → drive actual 450 mm/s → belt 449.9 mm/s; 5 wrong Forward Opens / writes rejected with the expected CIP status | FAT-EIP-01..04 |
 
 Every number in this README that comes from a result file is listed in
 `tools/readme_numbers.yaml`; `tests/unit/test_readme_numbers.py` (run in CI)
@@ -212,12 +204,10 @@ the cell only moves when the EtherNet/IP link carries a run command.
   and its reply, then I/O on the new connection ids; decoded by
   `cell/enip/pcap.py` in `results/pcap/enip_decode.md` and by tshark in
   `results/pcap/enip_tshark.md` (no malformed packets reported).
-* **Clock steps in the long capture**: the WSL 2 VM's clock ran slow and its
-  wall clock was stepped forward about every 36 s; the 10-minute capture has
-  19 intervals of 3.47-3.63 s in both directions at the
-  same instant with consecutive sequence numbers (no datagram missing, no
-  scanner timeout). The decoder reports those as `clock_steps` and leaves them
-  out of the interval statistics.
+* **Clock steps**: the decoder treats a gap of more than 1 s between two
+  datagrams with consecutive sequence numbers as a step of the capturing
+  host's wall clock (`clock_steps`) and leaves it out of the interval
+  statistics; the committed 10-minute capture has none.
 
 ### Plant IT and OT security
 
@@ -378,9 +368,6 @@ read.
   scanner is a Python program on a general-purpose OS, not a hard real-time
   controller; its jitter figures say nothing about a real PLC's I/O module.
   Kill times are measured from Docker's container `FinishedAt` timestamp.
-* All times are in the WSL 2 VM's clock, which ran 10 % slow against the
-  host clock (kernel tick 9000; see the results note): the "10 ms" RPI was
-  about 11.1 ms and the 160 ms timeout about 178 ms of host time.
 * Timing numbers depend on the host load (Docker Engine in WSL 2 on a
   desktop) and come from single runs, not long-term distributions.
 * There is no HMI in this repo; the operator panel is the plant simulator's

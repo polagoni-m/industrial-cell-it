@@ -8,6 +8,7 @@ unit: 1
 
 clients:
   - name: mes
+    ips: [172.30.30.30]     # static IP plan (config/zones.yaml)
     hosts: [mes]
     max_writes_per_s: 20
     rules:
@@ -24,7 +25,7 @@ clients:
   # FAT harness on the ops side, same rights as MES (only exists while the
   # "test" profile runs); used to prove the rules from outside the MES
   - name: fat-ops
-    hosts: [fat]
+    ips: [172.30.30.99]
     max_writes_per_s: 20
     rules:
       - fc: [3]

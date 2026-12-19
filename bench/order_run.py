@@ -1,4 +1,4 @@
-"""Production run through the whole stack, driven like an operator + ERP would:
+"""Work-order run through the whole stack, driven like an operator + ERP would:
 
   1. clean plant, reset the cell (MES -> gateway -> PLC)
   2. product definition + work order in the MES, release (recipe download to
@@ -7,7 +7,7 @@
      --stop-at, then closed, reset and resumed through the MES
   4. wait for the MES to close the work order (it follows the cell over
      OPC UA), log the robot over RTDE meanwhile
-  5. write results/production/: run_summary.json, part_cycles.csv,
+  5. write results/order_run/: run_summary.json, part_cycles.csv,
      robot_rtde.csv
 
 Runs in the `fat` container (the only one that reaches every zone).
@@ -58,7 +58,7 @@ def main() -> None:
     ap.add_argument("--ideal-cycle-s", type=float, default=6.0)
     ap.add_argument("--stop-at", type=int, default=60, help="open the guard after this many parts (0 = no stop)")
     ap.add_argument("--stop-s", type=float, default=20.0)
-    ap.add_argument("--out", type=Path, default=Path("results/production"))
+    ap.add_argument("--out", type=Path, default=Path("results/order_run"))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     http = httpx.Client(timeout=10.0)

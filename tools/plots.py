@@ -1,8 +1,8 @@
 """Plots and the demo GIF from committed result files (matplotlib).
 
-  results/production/robot_tcp.png      TCP height/speed and gripper over 60 s
-  results/production/part_cycles.png    per-part cycle time over the order
-  results/production/robot_topview.gif  top view of the robot TCP path (RTDE log, 25 Hz)
+  results/order_run/robot_tcp.png      TCP height/speed and gripper over 60 s
+  results/order_run/part_cycles.png    per-part cycle time over the order
+  results/order_run/robot_topview.gif  top view of the robot TCP path (RTDE log, 25 Hz)
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.animation import FuncAnimation, PillowWriter  # noqa: E402
 
-P = Path("results/production")
+P = Path("results/order_run")
 
 
 def load_rtde():
@@ -39,7 +39,7 @@ def tcp_plot(rows) -> None:
     ax[2].step(ts, [int(r["dout"]) & 1 for r in sel], where="post", color="#2ca02c")
     ax[2].set_ylabel("gripper DO0")
     ax[2].set_xlabel("time (s)")
-    fig.suptitle("URSim simulator UR5e, RTDE log during the production run (60 s window)")
+    fig.suptitle("URSim simulator UR5e, RTDE log during the 120-part order run (60 s window)")
     fig.tight_layout()
     fig.savefig(P / "robot_tcp.png", dpi=110)
     plt.close(fig)

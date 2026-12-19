@@ -10,7 +10,7 @@ docker compose --profile capture up -d capture capture-opcua
 sleep 2
 # new OPC UA session during the capture (historian reconnect) + some cell activity
 docker compose restart historian >/dev/null
-docker compose --profile test run --rm -T --entrypoint python fat -m bench.production_run --qty 3 --stop-at 0 \
+docker compose --profile test run --rm -T --entrypoint python fat -m bench.order_run --qty 3 --stop-at 0 \
     --out /tmp/capture_run >/dev/null 2>&1 || true
 sleep "$((CAPTURE_S))"
 docker compose --profile capture rm -sf capture capture-opcua >/dev/null

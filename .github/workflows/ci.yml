@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit:
+    # Unit tests, lint, README-number checks and compose validation.
+    # The system / FAT tests (tests/system) need the URSim simulator image
+    # (~2.8 GB) and the OpenPLC build; they run locally (see README) and
+    # their committed results are what the README checks read.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (I/O map vs ST/URScript, plant model, gateway, audit, DNP3 codec, OEE, zones, README numbers)
+        run: python -m pytest tests/unit -v
+      - name: Compose file is valid
+        run: docker compose config -q

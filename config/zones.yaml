@@ -7,7 +7,13 @@
 #      a container can only reach networks it is attached to
 #   2. host firewall (nftables in the container's own network namespace,
 #      docker/fw.sh) on every dual-homed boundary service: its listening
-#      port accepts only the subnet named in `listen_from`
+#      port accepts only the subnet named in `listen_from`; the EtherNet/IP
+#      drive also restricts its ports to single hosts (`listen_hosts`)
+#
+# `udp_ports` are probed with a protocol request that gets a reply
+# (EtherNet/IP ListIdentity); entries with `probe: false` never reply by
+# design (Class 1 I/O, the simulated motor shaft) and are checked with the
+# firewall's drop counter instead (tools/run_reachability.sh).
 zones:
   ent: {level: "L4 enterprise", subnet: 172.30.40.0/24}
   ops: {level: "L3 site operations", subnet: 172.30.30.0/24}
@@ -44,6 +50,16 @@ services:
     ports:
       502: {proto: "Modbus TCP remote I/O", listen_from: [fld]}
       8000: {proto: "plant sim control API (test only)", listen_from: [fld]}
+    udp_ports:
+      2300: {proto: "simulated motor shaft of the EtherNet/IP drive (sim only)", listen_from: [fld], probe: false}
+  enip-drive:
+    ips: {fld: 172.30.10.40}
+    ports:
+      44818: {proto: "EtherNet/IP explicit messaging", listen_from: [fld], listen_hosts: [172.30.10.2, 172.30.10.99]}
+    udp_ports:
+      44818: {proto: "EtherNet/IP ListIdentity", listen_from: [fld], listen_hosts: [172.30.10.2, 172.30.10.99]}
+      2222: {proto: "EtherNet/IP Class 1 I/O", listen_from: [fld], listen_hosts: [172.30.10.2, 172.30.10.99],
+             probe: false}
   ursim:
     ips: {fld: 172.30.10.20}
     ports:
@@ -60,5 +76,9 @@ conduits:
   - {name: C4 gateway/OPC UA/DNP3 master->PLC, from: ctl, to: plc, port: 502}
   - {name: C5 SCADA master->DNP3 outstation, from: ctl, to: plc, port: 20000}
   - {name: C6 PLC->field I/O + robot (Modbus master), from: fld, to: plant, port: 502}
+  - {name: C7 PLC EtherNet/IP scanner->conveyor drive (explicit), from: fld, from_host: 172.30.10.2,
+     to: enip-drive, port: 44818}
+  - {name: C7 PLC EtherNet/IP scanner<->conveyor drive (Class 1 I/O), from: fld, from_host: 172.30.10.2,
+     to: enip-drive, port: 2222, transport: udp}
 
 probe_ip: 250  # host part of each zone's probe container

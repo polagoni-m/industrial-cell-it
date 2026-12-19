@@ -57,7 +57,39 @@ def test_expected_matrix_examples():
 
 
 def test_every_conduit_is_an_expected_flow():
-    tg = rc.targets(ZONES)
+    tg = rc.targets(ZONES) + rc.targets(ZONES, blind=True)
     for c in ZONES["conduits"]:
-        assert any(x["service"] == c["to"] and x["port"] == c["port"] and rc.expected(ZONES, c["from"], x)
+        assert any(x["service"] == c["to"] and x["port"] == c["port"]
+                   and x["transport"] == c.get("transport", "tcp")
+                   and rc.expected(ZONES, c["from"], x, c.get("from_host"))
                    for x in tg), c["name"]
+
+
+def test_enip_drive_only_from_the_scanner_and_commissioning_laptop():
+    tg = [x for x in rc.targets(ZONES) + rc.targets(ZONES, blind=True) if x["service"] == "enip-drive"]
+    assert {(x["transport"], x["port"]) for x in tg} == {("tcp", 44818), ("udp", 44818), ("udp", 2222)}
+    scanner = COMPOSE["services"]["plc"]["networks"]["fld"]["ipv4_address"]
+    laptop = COMPOSE["services"]["fat"]["networks"]["fld"]["ipv4_address"]
+    for x in tg:
+        assert rc.expected(ZONES, "fld", x, scanner) and rc.expected(ZONES, "fld", x, laptop)
+        assert not rc.expected(ZONES, "fld", x)  # the fld zone probe (.250) is blocked
+        assert not any(rc.expected(ZONES, z, x) for z in ("ent", "ops", "ctl"))
+
+
+def test_enip_drive_firewall_rules_match_listen_hosts():
+    svc = COMPOSE["services"]["enip-drive"]
+    rules = dict(r.split("=") for r in svc["environment"]["FW_RULES"].split(";"))
+    spec = ZONES["services"]["enip-drive"]
+    assert rules["44818"].split(",") == spec["ports"][44818]["listen_hosts"]
+    udp = [k for k in rules if k.startswith("udp:")]
+    assert len(udp) == 1
+    assert sorted(int(p) for p in udp[0][4:].split(",")) == sorted(spec["udp_ports"])
+    for p in spec["udp_ports"]:
+        assert rules[udp[0]].split(",") == spec["udp_ports"][p]["listen_hosts"]
+
+
+def test_enip_scanner_lives_in_the_plc_namespace():
+    sc = COMPOSE["services"]["enip-scanner"]
+    assert sc["network_mode"] == "service:plc" and "networks" not in sc
+    assert "172.30.10.40" in sc["command"]
+    assert ZONES["services"]["enip-drive"]["ips"]["fld"] == "172.30.10.40"

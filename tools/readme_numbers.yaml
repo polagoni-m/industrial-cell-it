@@ -2,8 +2,8 @@
 # result file and JSON path it comes from. tests/unit/test_readme_numbers.py
 # formats each value and asserts the README contains it.
 numbers:
-  - {file: results/fat/fat_summary.json, path: passed, fmt: "**{} / 26**"}
-  - {file: results/fat/fat_summary.json, path: items, fmt: "26 / {}**"}
+  - {file: results/fat/fat_summary.json, path: passed, fmt: "**{} / 30**"}
+  - {file: results/fat/fat_summary.json, path: items, fmt: "30 / {}**"}
   - {file: results/order_run/run_summary.json, path: qty, fmt: "{}-part work order"}
   - {file: results/order_run/run_summary.json, path: mes_good, fmt: "{} good"}
   - {file: results/order_run/run_summary.json, path: mes_scrap, fmt: "{} scrap"}
@@ -37,3 +37,22 @@ numbers:
   - {file: results/historian/historian_bench.json, path: synthetic_queries.downsample_1_tag_24h_1min.median_ms, fmt: "1-min buckets in {} ms"}
   - {file: results/historian/historian_bench.json, path: synthetic_queries.latest_all_tags.median_ms, fmt: "{} ms with a LATERAL"}
   - {file: results/historian/historian_bench.json, path: synthetic_queries.latest_all_tags_distinct_on.median_ms, fmt: "vs {} ms with"}
+  # EtherNet/IP (branch ext-ethernetip)
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.packets", fmt: "O→T {:,} datagrams"}
+  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x19527160.packets", fmt: "T→O {:,};"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.lost_by_sequence", fmt: "**{} lost**"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.interval_ms.p99", fmt: "O→T 10.0 / {} /"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.interval_ms.max", fmt: "/ {} ms, T→O"}
+  - {file: results/enip/rpi_run.json, path: "wire.T->O 0x19527160.interval_ms.p99", fmt: "T→O 10.0 / {} /"}
+  - {file: results/enip/rpi_run.json, path: "wire.O->T 0xE70A0015.clock_steps.count", fmt: "({} host clock steps"}
+  - {file: results/enip/rpi_run.json, path: scanner.counters.t_o_packets, fmt: "{:,} T→O packets"}
+  - {file: results/enip/rpi_run.json, path: scanner.t_o_interval.std_ms, fmt: "T→O interval std {} ms"}
+  - {file: results/enip/rpi_run.json, path: scanner.t_o_interval.max_ms, fmt: "max {} ms | same |"}
+  - {file: results/enip/kill_test.json, path: summary.timeout_event_ms.median, fmt: "scanner timeout median {} ms"}
+  - {file: results/enip/kill_test.json, path: summary.plc_faulted_ms.median, fmt: "ENIP_COMM_LOST median {} ms"}
+  - {file: results/enip/kill_test.json, path: summary.coil_off_ms.median, fmt: "output off median {} ms"}
+  - {file: results/enip/kill_test.json, path: summary.coil_off_ms.max, fmt: "max {} ms;"}
+  - {file: results/enip/kill_test.json, path: summary.restart_to_forward_open_ms.median, fmt: "new Forward Open median {} ms"}
+  - {file: results/fat/measurements.json, path: FAT-EIP-01.forward_open_rtt_ms, fmt: "Forward Open round trip {} ms"}
+  - {file: results/fat/measurements.json, path: FAT-EIP-02.t_o_speed_act, fmt: "drive actual {} mm/s"}
+  - {file: results/fat/measurements.json, path: FAT-EIP-02.plant_belt_speed, fmt: "belt {} mm/s"}

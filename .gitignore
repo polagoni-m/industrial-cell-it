@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+# keys and certificates are generated at runtime (pki-init), never committed
+*.pem
+*.der
+*.key
+*.crt
+runtime/

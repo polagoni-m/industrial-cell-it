@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "industrial-cell-it"
+version = "1.0.0"
+description = "Simulated conveyor + 6-axis robot cell on a soft PLC, with plant IT (OPC UA, historian, MES), OT segmentation, DNP3 and an automated FAT"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+include = ["cell*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "system: needs the running docker compose stack (PLC, plant, URSim simulator, plant IT services)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

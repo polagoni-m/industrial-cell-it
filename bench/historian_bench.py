@@ -3,9 +3,10 @@
 1. Logging from the real run: rows per tag, notifications received vs rows
    stored (deadband effect), from the `sample` and `logger_stats` tables.
 2. Query latency on a SYNTHETIC backfill: 20 tags x 24 h at 1 Hz
-   (1,728,000 rows, generated with generate_series in a separate `synthetic.*`
-   tag namespace and deleted afterwards), plus the same queries on the real
-   run data. Each query is run 30 times; median and p95 are reported.
+   (1,728,000 rows of a sawtooth signal written by COPY under a separate
+   `synthetic.*` tag namespace and deleted afterwards), plus the same queries
+   on the real run data. Each query is run 30 times (the latest-value queries
+   10 times on the backfill); median and p95 are reported.
 3. Bulk insert rate: COPY of the synthetic rows.
 
 Writes results/historian/historian_bench.json.

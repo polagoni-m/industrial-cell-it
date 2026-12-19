@@ -297,7 +297,7 @@ services:
       ctl: {ipv4_address: 172.30.20.99}
       fld: {ipv4_address: 172.30.10.99}
 
-  # packet capture in the PLC's network namespace (sees ctl and fld traffic)
+  # packet capture in the PLC's network namespace (sees its ctl and fld traffic)
   capture:
     build:
       context: .
@@ -307,4 +307,14 @@ services:
     network_mode: "service:plc"
     cap_add: [NET_RAW, NET_ADMIN]
     volumes: [./results/pcap:/pcap]
-    command: ["tcpdump", "-i", "any", "-U", "-w", "/pcap/cell.pcap", "tcp port 20000 or tcp port 502 or tcp port 4840"]
+    command: ["timeout", "${CAPTURE_S:-20}", "tcpdump", "-i", "any", "-U", "-w", "/pcap/plc_ns.pcap",
+              "tcp port 20000 or tcp port 502"]
+  # and in the OPC UA server's namespace (ops-side OPC UA sessions)
+  capture-opcua:
+    image: industrial-cell-it/capture:dev
+    profiles: ["capture"]
+    network_mode: "service:opcua"
+    cap_add: [NET_RAW, NET_ADMIN]
+    volumes: [./results/pcap:/pcap]
+    command: ["timeout", "${CAPTURE_S:-20}", "tcpdump", "-i", "any", "-U", "-w", "/pcap/opcua_ns.pcap",
+              "tcp port 4840"]

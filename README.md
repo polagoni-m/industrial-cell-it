@@ -28,9 +28,16 @@ again but gave slower numbers: 3.96 s median place-to-place, OEE 0.6741 (two
 missed grips under load), E-stop to robot stop 208.6 ms median, `DISTINCT ON`
 1193.66 ms vs LATERAL 0.66 ms. Those repeat files are not committed; treat the
 table as one sample, not a distribution. All times are in the clock of the WSL 2
-VM; checked by hand after the EtherNet/IP run, that clock ran about 10 % slow
-against the Windows host clock (60.0 s in the VM = 66.8 s on the host,
-`results/enip/vm_clock_check.json`).
+VM, and that clock ran 10 % slow: checked by hand after the EtherNet/IP run
+(60.0 s in the VM = 66.8 s on the host) and again later over 121 s and over
+4001 s (`results/enip/vm_clock_check.json`). The VM kernel's tick was 9000
+instead of 10000 (adjtimex), so CLOCK_MONOTONIC and CLOCK_REALTIME ran at
+0.900 of real time while the unadjusted CLOCK_MONOTONIC_RAW agreed with the
+Windows clock. The scanner, OpENer and tcpdump all use the slowed clocks, so
+the 10 ms RPI below is 10 ms of VM time: in host time the I/O ran at 90.0
+datagrams/s (one per 11.1 ms) and the 160 ms timeout is about 178 ms. Divide
+a time in this table by 0.90 for host time; packet counts, losses and jitter
+relative to the RPI do not depend on it.
 
 | What | Result | Source |
 |---|---|---|
@@ -49,7 +56,7 @@ against the Windows host clock (60.0 s in the VM = 66.8 s on the host,
 | Historian, 1,728,000-row backfill (20 tags × 24 h × 1 Hz) | COPY at 52,619 rows/s; 1 tag × 24 h → 1-min buckets in 65.34 ms (median) | same |
 | "Latest value of every tag" on 1.73 M rows | 1.1 ms with a LATERAL index probe vs 1127.47 ms with `DISTINCT ON` (same table, same 40 result rows, median of 10 warm-cache runs each) | same |
 | DNP3 master ↔ OpenPLC outstation | 96 points per poll, round trip 0.33 ms | FAT-COM-01 |
-| EtherNet/IP Class 1 I/O, scanner ↔ drive, RPI 10 ms, ~10 min during the 120-part order (wire, tcpdump) | O→T 59,898 datagrams, T→O 59,897; **0 lost** by sequence number in both directions; interval p50 / p99 / max: O→T 10.0 / 10.086 / 13.348 ms, T→O 10.0 / 10.807 / 13.801 ms (19 host clock steps left out, see below) | `results/enip/rpi_run.json` |
+| EtherNet/IP Class 1 I/O, scanner ↔ drive, RPI 10 ms, ~10 min during the 120-part order (wire, tcpdump) | O→T 59,898 datagrams, T→O 59,897; **0 lost** by sequence number in both directions; interval p50 / p99 / max: O→T 10.0 / 10.086 / 13.348 ms, T→O 10.0 / 10.807 / 13.801 ms (19 VM clock steps left out, see below) | `results/enip/rpi_run.json` |
 | Same run, scanner's own view (monotonic clock) | 60,445 T→O packets, 0 lost, 0 timeouts; T→O interval std 0.205 ms, max 13.812 ms | same |
 | Drive adapter killed while the conveyor runs (5 repeats) | scanner timeout median 153.8 ms after the kill (limit 160 ms = RPI × 16; T→O silence when it fired 162.75-163.42 ms, the clock starts at the last packet, a few ms before Docker records the kill); PLC FAULTED with ENIP_COMM_LOST median 167.5 ms; conveyor run output off median 174.3 ms, max 180.0 ms; drive restart → new Forward Open median 799.8 ms | `results/enip/kill_test.json` |
 | EtherNet/IP FAT items | Forward Open round trip 0.32 ms; speed reference 450 mm/s → drive actual 450 mm/s → belt 449.9 mm/s; 5 wrong Forward Opens / writes rejected with the expected CIP status | FAT-EIP-01..04 |
@@ -371,8 +378,9 @@ read.
   scanner is a Python program on a general-purpose OS, not a hard real-time
   controller; its jitter figures say nothing about a real PLC's I/O module.
   Kill times are measured from Docker's container `FinishedAt` timestamp.
-* All times are in the WSL 2 VM's clock, which ran about 10 % slow against
-  the host clock when it was checked (see the results note).
+* All times are in the WSL 2 VM's clock, which ran 10 % slow against the
+  host clock (kernel tick 9000; see the results note): the "10 ms" RPI was
+  about 11.1 ms and the 160 ms timeout about 178 ms of host time.
 * Timing numbers depend on the host load (Docker Engine in WSL 2 on a
   desktop) and come from single runs, not long-term distributions.
 * There is no HMI in this repo; the operator panel is the plant simulator's

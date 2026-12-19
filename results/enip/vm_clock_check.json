@@ -6,6 +6,46 @@
  "vm_realtime_s": 67.174,
  "host_wall_s": 66.815,
  "vm_clock_rate_vs_host": 0.898,
- "pcap_clock_steps": {"count": 19, "each_s": "3.472 to 3.626", "total_s": 68.168, "period_s": "about 36", "missing_sequence_numbers": 0},
- "consequence": "all timing in results/ is in the VM's own clock; at this rate a 10 ms RPI in the VM is about 11.1 ms of host wall time, and the realtime clock (tcpdump timestamps) is stepped forward every ~36 s to catch up"
+ "pcap_clock_steps": {
+  "count": 19,
+  "each_s": "3.472 to 3.626",
+  "total_s": 68.168,
+  "period_s": "about 36",
+  "missing_sequence_numbers": 0
+ },
+ "consequence": "all timing in results/ is in the VM's own clock; at this rate a 10 ms RPI in the VM is about 11.1 ms of host wall time, and the realtime clock (tcpdump timestamps) is stepped forward every ~36 s to catch up",
+ "recheck": {
+  "what": "independent recheck on the same PC later the same day",
+  "short": {
+   "method": "7 samples 20 s apart: Windows UTC clock around a wsl call that prints CLOCK_MONOTONIC, CLOCK_REALTIME and CLOCK_MONOTONIC_RAW",
+   "host_s": 121.01,
+   "vm_monotonic_s": 108.896,
+   "vm_monotonic_raw_s": 120.995,
+   "vm_monotonic_over_host": 0.9,
+   "vm_realtime_minus_host_s": [
+    2.73,
+    0.71,
+    2.27,
+    0.26,
+    1.83,
+    -0.23,
+    1.33
+   ]
+  },
+  "long_run": {
+   "method": "scanner O->T packet counter over a 4001 s window timed with CLOCK_MONOTONIC_RAW and CLOCK_MONOTONIC in the VM",
+   "raw_s": 4001.067,
+   "monotonic_s": 3601.608,
+   "vm_monotonic_over_raw": 0.9002,
+   "o_t_packets": 360112,
+   "packets_per_raw_s": 90.004,
+   "packets_per_monotonic_s": 99.986,
+   "o_t_period_host_ms": 11.111,
+   "t_o_lost": 0,
+   "timeouts": 0
+  },
+  "cause": "adjtimex() in the VM reports tick 9000 (nominal 10000) and freq 0: the kernel slews CLOCK_MONOTONIC and CLOCK_REALTIME to 0.900 of the TSC rate; CLOCK_MONOTONIC_RAW is not adjusted; the realtime clock is then stepped forward about every 36 s",
+  "consequence": "a configured 10 ms RPI and 160 ms connection timeout are 11.1 ms and about 178 ms of host time; counts, losses and relative jitter are unaffected",
+  "after_vm_restart": "after the WSL VM was restarted later that day, adjtimex reported tick 10000 again: the slow clock was a VM state, not a property of the code; the committed runs were all made while it was 9000"
+ }
 }

@@ -225,12 +225,15 @@ def create_product(p: ProductIn) -> dict:
         isa95.Recipe(p.recipe_id, p.speed_mm_s, p.pick_timeout_ds, p.reject_bad).validate()
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
-    rows = mes.db.q(
-        "INSERT INTO mes.product_definition (name, recipe_id, speed_mm_s, pick_timeout_ds, reject_bad, ideal_cycle_s) "
-        "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (name) DO UPDATE SET recipe_id = EXCLUDED.recipe_id, "
-        "speed_mm_s = EXCLUDED.speed_mm_s, pick_timeout_ds = EXCLUDED.pick_timeout_ds, "
-        "reject_bad = EXCLUDED.reject_bad, ideal_cycle_s = EXCLUDED.ideal_cycle_s RETURNING id",
-        (p.name, p.recipe_id, p.speed_mm_s, p.pick_timeout_ds, p.reject_bad, p.ideal_cycle_s))
+    try:
+        rows = mes.db.q(
+            "INSERT INTO mes.product_definition (name, recipe_id, speed_mm_s, pick_timeout_ds, reject_bad, ideal_cycle_s) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (name) DO UPDATE SET recipe_id = EXCLUDED.recipe_id, "
+            "speed_mm_s = EXCLUDED.speed_mm_s, pick_timeout_ds = EXCLUDED.pick_timeout_ds, "
+            "reject_bad = EXCLUDED.reject_bad, ideal_cycle_s = EXCLUDED.ideal_cycle_s RETURNING id",
+            (p.name, p.recipe_id, p.speed_mm_s, p.pick_timeout_ds, p.reject_bad, p.ideal_cycle_s))
+    except psycopg.errors.UniqueViolation as e:
+        raise HTTPException(409, f"recipe id {p.recipe_id} already belongs to another product") from e
     return {"id": rows[0][0], **p.model_dump()}
 
 

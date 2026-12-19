@@ -1,0 +1,24 @@
+# Historian tag configuration: which OPC UA variables are logged and with
+# what exception deadband (absolute, engineering units) and max interval (s).
+defaults: {deadband: 0, max_interval_s: 60}
+tags:
+  PLC.StateCode: {}
+  PLC.Step: {}
+  PLC.Alarms: {}
+  PLC.AlarmsLatched: {}
+  PLC.RecipeActive: {}
+  PLC.WorkOrder: {}
+  PLC.Heartbeat: {deadband: 50}        # +1 per 100 ms: stored about every 5 s
+  Conveyor.SpeedMmS: {deadband: 10}
+  Conveyor.RunCmd: {}
+  Conveyor.RunFeedback: {}
+  Conveyor.PartAtEntry: {}
+  Conveyor.PartAtPick: {}
+  Conveyor.EStopOk: {}
+  Conveyor.GuardClosed: {}
+  Robot.Status: {}
+  Robot.Step: {}
+  Production.Good: {}
+  Production.Scrap: {}
+  Production.Picks: {}
+  Production.LastCycleMs: {}

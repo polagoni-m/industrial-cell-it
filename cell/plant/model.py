@@ -68,6 +68,10 @@ class PlantModel:
     def __init__(self, params: PlantParams | None = None, seed: int = 1):
         self.p = params or PlantParams()
         self.seed = seed
+        # EtherNet/IP drive coupling: the drive's actual speed (mm/s) as sent
+        # over the simulated motor shaft; None = no drive coupled, the Modbus
+        # speed reference sets the belt speed directly
+        self.drive_speed: float | None = None
         self.reset()
 
     def reset(self) -> None:
@@ -117,7 +121,8 @@ class PlantModel:
         p = self.p
         self.t += dt
         run = self.coil("m1_run") and self.drive_powered and not self.faults.overload
-        target = float(self.hregs[iomap.PLANT["m1_speed_sp"].index]) if run else 0.0
+        ref = self.drive_speed if self.drive_speed is not None else float(self.hregs[iomap.PLANT["m1_speed_sp"].index])
+        target = ref if run else 0.0
         self.speed += (target - self.speed) * min(1.0, dt / p.speed_tau)
         if abs(self.speed) < 2.0 and target == 0.0:
             self.speed = 0.0
@@ -254,4 +259,5 @@ class PlantModel:
             "faults": vars(self.faults).copy(),
             "coils": {n: self.coil(n) for n, _, _ in iomap.PLANT_CO},
             "speed_sp": self.hregs[iomap.PLANT["m1_speed_sp"].index],
+            "drive_speed": None if self.drive_speed is None else round(self.drive_speed, 1),
         }

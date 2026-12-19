@@ -5,6 +5,11 @@ One asyncio loop runs:
   - a pymodbus TCP server (unit 1) polled by the OpenPLC Modbus master;
   - a robot watcher that polls the robot controller's Modbus server (URSim
     simulator) for the gripper output and program step every 10 ms;
+  - optionally (--shaft-port) the simulated motor shaft of the EtherNet/IP
+    conveyor drive: a UDP datagram with the drive's actual speed every 5 ms;
+    the belt follows it, and with no datagram for 50 ms the motor has no
+    torque and the belt stops. This is simulation plumbing standing in for
+    the drive's power output, not a cell network protocol;
   - a small FastAPI control API for tests and the FAT harness: panel buttons,
     E-stop, guard door, fault injection, plant state and event timestamps.
 
@@ -17,6 +22,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import struct
 import time
 from typing import Any
 
@@ -35,6 +41,7 @@ log = logging.getLogger("plant")
 logging.getLogger("pymodbus").setLevel(logging.CRITICAL)
 
 DT = 0.005  # physics step, s
+SHAFT_TIMEOUT = 0.05  # s without a shaft datagram -> no torque
 
 
 class PlantSim:
@@ -55,6 +62,20 @@ class PlantSim:
         # latency probes
         self._estop_fall: float | None = None
         self.lat: dict[str, list[float]] = {"estop_to_m1_off_ms": []}
+        # EtherNet/IP drive shaft coupling
+        self.shaft = False
+        self.shaft_t = 0.0
+        self.shaft_packets = 0
+        self.shaft_status = 0
+
+    def on_shaft(self, data: bytes) -> None:
+        if len(data) < 14 or data[:4] != b"SHFT":
+            return
+        _seq, speed, status = struct.unpack_from("<IfH", data, 4)
+        self.model.drive_speed = max(0.0, float(speed))
+        self.shaft_status = status
+        self.shaft_t = time.perf_counter()
+        self.shaft_packets += 1
 
     def _publish(self) -> None:
         di = self.model.discrete_inputs()
@@ -69,6 +90,8 @@ class PlantSim:
         next_t = time.perf_counter()
         while True:
             now = time.perf_counter()
+            if self.shaft and now - self.shaft_t > SHAFT_TIMEOUT:
+                self.model.drive_speed = 0.0  # drive gone or silent: no torque
             n = 0
             while next_t <= now and n < 20:
                 self.model.step(DT)
@@ -198,6 +221,8 @@ def build_api(sim: PlantSim) -> FastAPI:
             robot_polls=sim.robot_polls,
             gripper=sim.gripper,
             robot_step=sim.robot_step,
+            shaft_packets=sim.shaft_packets,
+            drive_status=sim.shaft_status,
         )
         return snap
 
@@ -270,6 +295,14 @@ def build_api(sim: PlantSim) -> FastAPI:
     return app
 
 
+class _Shaft(asyncio.DatagramProtocol):
+    def __init__(self, sim: PlantSim):
+        self.sim = sim
+
+    def datagram_received(self, data: bytes, addr) -> None:
+        self.sim.on_shaft(data)
+
+
 async def main_async(args: argparse.Namespace) -> None:
     sim = PlantSim(seed=args.seed, defect_rate=args.defect_rate)
     context = ModbusServerContext(slaves=PlantIOContext(sim), single=True)
@@ -277,6 +310,12 @@ async def main_async(args: argparse.Namespace) -> None:
     api = uvicorn.Server(uvicorn.Config(build_api(sim), host="0.0.0.0", port=args.api_port, log_level="warning"))
     log.info("plant: modbus :%d, api :%d, robot %s:%d", args.modbus_port, args.api_port, args.robot_host, args.robot_port)
     tasks = [sim.run_physics(), server.serve_forever(), api.serve()]
+    if args.shaft_port:
+        sim.shaft = True
+        sim.model.drive_speed = 0.0
+        loop = asyncio.get_running_loop()
+        await loop.create_datagram_endpoint(lambda: _Shaft(sim), local_addr=("0.0.0.0", args.shaft_port))
+        log.info("plant: conveyor speed from the EtherNet/IP drive shaft, udp :%d", args.shaft_port)
     if args.robot_host:
         tasks.append(sim.watch_robot(args.robot_host, args.robot_port))
     await asyncio.gather(*tasks)
@@ -290,6 +329,7 @@ def main() -> None:
     ap.add_argument("--robot-port", type=int, default=502)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--defect-rate", type=float, default=None)
+    ap.add_argument("--shaft-port", type=int, default=0, help="UDP port for the EtherNet/IP drive shaft (0 = off)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     asyncio.run(main_async(args))

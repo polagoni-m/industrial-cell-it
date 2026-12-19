@@ -1,0 +1,310 @@
+# industrial-cell-it: simulated robot cell + plant IT on one PC.
+#
+# Zones (IEC 62443-style, see docs/zones_conduits.md) are Docker networks.
+# ops / ctl / fld are `internal: true` (no route out of the host); only the
+# MES REST API is published to the host, which plays the enterprise user.
+#
+#   ent  L4   enterprise         probe-ent, (host)                 -> mes:8000
+#   ops  L3   site operations    mes, historian, postgres          -> gw:5020, opcua:4840
+#   ctl  L2   cell control       plc, opcua, gw, dnp3-master
+#   fld  L1/0 field              plant I/O node, URSim simulator   <- plc (Modbus master)
+#
+# Dual-homed boundary services (the conduits): mes (ent|ops), gw + opcua
+# (ops|ctl), plc (ctl|fld). Nothing else spans two zones.
+#
+#   docker compose up -d --wait            # whole cell
+#   docker compose run --rm robot-start    # power on URSim, start the URScript program
+#   docker compose --profile test run --rm fat
+#   docker compose --profile probe run --rm probe-ops   (one per zone; see tools/run_reachability.sh)
+
+x-python: &python
+  build:
+    context: .
+    dockerfile: docker/python.Dockerfile
+  image: industrial-cell-it/python:dev
+
+x-db-env: &db-env
+  # demo credentials for a local, internal-only database; override in .env
+  HISTORIAN_DB_HOST: postgres
+  HISTORIAN_DB_NAME: historian
+  HISTORIAN_DB_USER: historian
+  HISTORIAN_DB_PASSWORD: ${HISTORIAN_DB_PASSWORD:-change-me-demo-only}
+
+x-fw: &fw
+  # host firewall in the container's own network namespace (docker/fw.sh)
+  cap_add: [NET_ADMIN]
+  entrypoint: ["/usr/local/bin/fw.sh"]
+
+# subnets and static addresses: the IP plan in config/zones.yaml
+networks:
+  ent:
+    name: icit_ent
+    ipam: {config: [{subnet: 172.30.40.0/24}]}
+  ops:
+    name: icit_ops
+    internal: true
+    ipam: {config: [{subnet: 172.30.30.0/24}]}
+  ctl:
+    name: icit_ctl
+    internal: true
+    ipam: {config: [{subnet: 172.30.20.0/24}]}
+  fld:
+    name: icit_fld
+    internal: true
+    ipam: {config: [{subnet: 172.30.10.0/24}]}
+
+volumes:
+  pki:
+  pgdata:
+  audit:
+
+services:
+  # ------------------------------------------------------------ field (L1/0)
+  plant:
+    <<: *python
+    command: ["python", "-m", "cell.plant.server", "--robot-host", "ursim", "--seed", "${PLANT_SEED:-1}"]
+    networks:
+      fld: {ipv4_address: 172.30.10.10}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  ursim:
+    image: universalrobots/ursim_e-series:latest
+    environment:
+      ROBOT_MODEL: UR5E
+    networks:
+      fld: {ipv4_address: 172.30.10.20}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/29999"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  robot-start:
+    <<: *python
+    profiles: ["tools"]
+    command: ["python", "-m", "cell.robot.ursim", "start", "--host", "ursim"]
+    networks:
+      fld: {ipv4_address: 172.30.10.30}
+
+  # ------------------------------------------------------------ control (L2)
+  plc:
+    build:
+      context: .
+      dockerfile: plc/Dockerfile
+    image: industrial-cell-it/plc:dev
+    environment:
+      PLANT_HOST: plant
+      ROBOT_HOST: ursim
+      IO_POLL_MS: "20"
+      IO_TIMEOUT_MS: "200"
+      FW_RULES: "502,20000=172.30.20.0/24"
+    cap_add: [SYS_NICE, IPC_LOCK, NET_ADMIN]
+    ulimits:
+      rtprio: 99
+      memlock: -1
+    networks:
+      ctl: {ipv4_address: 172.30.20.2}
+      fld: {ipv4_address: 172.30.10.2}
+    depends_on:
+      plant:
+        condition: service_healthy
+      ursim:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/502"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  pki-init:
+    <<: *python
+    command: ["python", "-m", "cell.security.pki", "--dir", "/pki"]
+    volumes: [pki:/pki]
+    network_mode: none
+
+  opcua:
+    <<: [*python, *fw]
+    hostname: opcua
+    command: ["python", "-m", "cell.opcua.server", "--pki", "/pki", "--plc-host", "plc"]
+    environment:
+      OPCUA_USER: ${OPCUA_USER:-operator}
+      OPCUA_PASSWORD: ${OPCUA_PASSWORD:-change-me-demo-only}
+      FW_RULES: "4840=172.30.30.0/24"
+    volumes: [pki:/pki:ro]
+    networks:
+      ctl: {ipv4_address: 172.30.20.10}
+      ops: {ipv4_address: 172.30.30.10}
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+      plc:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4840"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  gw:
+    <<: [*python, *fw]
+    command: ["python", "-m", "cell.security.modbus_gw", "--listen-port", "5020", "--upstream", "plc:502",
+              "--policy", "config/modbus_allowlist.yaml", "--audit", "/audit/gw_audit.jsonl"]
+    environment:
+      FW_RULES: "5020=172.30.30.0/24"
+    volumes: [audit:/audit]
+    networks:
+      ctl: {ipv4_address: 172.30.20.11}
+      ops: {ipv4_address: 172.30.30.11}
+    depends_on:
+      plc:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5020"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  dnp3-master:
+    <<: *python
+    command: ["python", "-m", "cell.dnp3.master", "--host", "plc", "--port", "20000", "--period", "1.0",
+              "--log", "/audit/dnp3_master.jsonl"]
+    volumes: [audit:/audit]
+    networks:
+      ctl: {ipv4_address: 172.30.20.20}
+    depends_on:
+      plc:
+        condition: service_healthy
+
+  # ------------------------------------------------------------ operations (L3)
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: historian
+      POSTGRES_USER: historian
+      POSTGRES_PASSWORD: ${HISTORIAN_DB_PASSWORD:-change-me-demo-only}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks:
+      ops: {ipv4_address: 172.30.30.20}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "historian", "-d", "historian"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  historian:
+    <<: *python
+    hostname: historian
+    command: ["python", "-m", "cell.historian.logger", "--pki", "/pki", "--opcua", "opc.tcp://opcua:4840"]
+    environment:
+      <<: *db-env
+      OPCUA_USER: ${OPCUA_USER:-operator}
+      OPCUA_PASSWORD: ${OPCUA_PASSWORD:-change-me-demo-only}
+    volumes: [pki:/pki:ro]
+    networks:
+      ops: {ipv4_address: 172.30.30.21}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      opcua:
+        condition: service_healthy
+
+  mes:
+    <<: [*python, *fw]
+    hostname: mes
+    command: ["uvicorn", "cell.mes.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *db-env
+      MES_GATEWAY: gw:5020
+      MES_OPCUA: opc.tcp://opcua:4840
+      MES_PKI: /pki
+      OPCUA_USER: ${OPCUA_USER:-operator}
+      OPCUA_PASSWORD: ${OPCUA_PASSWORD:-change-me-demo-only}
+      FW_RULES: "8000=172.30.40.0/24"
+    volumes: [pki:/pki:ro]
+    networks:
+      ent: {ipv4_address: 172.30.40.30}
+      ops: {ipv4_address: 172.30.30.30}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gw:
+        condition: service_healthy
+      opcua:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # ------------------------------------------------------------ test / tools
+  # one single-zone probe per zone: measures the reachability matrix
+  probe-ent: &probe
+    <<: *python
+    profiles: ["probe"]
+    command: ["python", "-m", "cell.security.reachability", "--zone", "ent", "--out", "/out"]
+    volumes: [./results/security:/out]
+    networks:
+      ent: {ipv4_address: 172.30.40.250}
+  probe-ops:
+    <<: *probe
+    command: ["python", "-m", "cell.security.reachability", "--zone", "ops", "--out", "/out"]
+    networks:
+      ops: {ipv4_address: 172.30.30.250}
+  probe-ctl:
+    <<: *probe
+    command: ["python", "-m", "cell.security.reachability", "--zone", "ctl", "--out", "/out"]
+    networks:
+      ctl: {ipv4_address: 172.30.20.250}
+  probe-fld:
+    <<: *probe
+    command: ["python", "-m", "cell.security.reachability", "--zone", "fld", "--out", "/out"]
+    networks:
+      fld: {ipv4_address: 172.30.10.250}
+
+  # FAT harness = commissioning laptop: the only container on all zones, and
+  # only in the "test" profile. It drives field devices through the plant API.
+  fat:
+    <<: *python
+    hostname: fat
+    profiles: ["test"]
+    command: ["python", "-m", "pytest", "tests/system", "-v", "-rA", "--junitxml=results/fat/junit.xml"]
+    environment:
+      <<: *db-env
+      # addresses on the zone each flow is allowed from
+      PLC_HOST: 172.30.20.2
+      PLANT_API: http://172.30.10.10:8000
+      URSIM_HOST: 172.30.10.20
+      GW_HOST: 172.30.30.11
+      OPCUA_URL: opc.tcp://172.30.30.10:4840
+      MES_URL: http://172.30.40.30:8000
+      PKI_DIR: /pki
+      OPCUA_USER: ${OPCUA_USER:-operator}
+      OPCUA_PASSWORD: ${OPCUA_PASSWORD:-change-me-demo-only}
+    volumes:
+      - ./results:/app/results
+      - pki:/pki:ro
+      - audit:/audit:ro
+    networks:
+      ent: {ipv4_address: 172.30.40.99}
+      ops: {ipv4_address: 172.30.30.99}
+      ctl: {ipv4_address: 172.30.20.99}
+      fld: {ipv4_address: 172.30.10.99}
+
+  # packet capture in the PLC's network namespace (sees ctl and fld traffic)
+  capture:
+    build:
+      context: .
+      dockerfile: docker/capture.Dockerfile
+    image: industrial-cell-it/capture:dev
+    profiles: ["capture"]
+    network_mode: "service:plc"
+    cap_add: [NET_RAW, NET_ADMIN]
+    volumes: [./results/pcap:/pcap]
+    command: ["tcpdump", "-i", "any", "-U", "-w", "/pcap/cell.pcap", "tcp port 20000 or tcp port 502 or tcp port 4840"]

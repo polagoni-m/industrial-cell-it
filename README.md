@@ -315,7 +315,7 @@ read.
   or "aborted" from an earlier command can't be mistaken for the current one
   (this was a real bug found by the FAT: a stale abort right after recovery).
 * **Robot waits above the pick point** after placing instead of going home,
-  so the next pick starts from close by (3.83 s median place-to-place). The ideal cycle for OEE performance is a stated nameplate of
+  so the next pick starts from close by (3.825 s median place-to-place). The ideal cycle for OEE performance is a stated nameplate of
   3.6 s (1000 parts/h), not a measured value.
 * **Deadband historian**: the heartbeat changes every 100 ms; an absolute
   deadband plus a max interval stores a small fraction of it while keeping

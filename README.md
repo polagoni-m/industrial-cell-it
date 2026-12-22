@@ -296,11 +296,17 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 ruff check . && python -m pytest tests/unit
 ```
 
+The historian schema, COPY writer and read queries have one more test that
+needs a scratch PostgreSQL; it is skipped unless `HISTORIAN_TEST_DSN` is set
+(the commands are in the docstring of `tests/unit/test_historian_queries_pg.py`).
+
 CI (`.github/workflows/ci.yml`, ubuntu-24.04) runs ruff, the unit tests
 (I/O map consistency, plant model, gateway parser and policy, audit chain,
-DNP3 codec, EtherNet/IP codec / Forward Open fields / assembly map / pcap
-decoder, OEE and ISA-95 transitions, deadband, zone model vs compose file,
-README numbers) and `docker compose config`. The FAT and benchmarks are not
+DNP3 codec and master against a scripted outstation, EtherNet/IP codec /
+Forward Open fields / assembly map / pcap decoder, OEE and ISA-95
+transitions, deadband and historian logger, zone model vs compose file,
+reachability probe (TCP and UDP), FAT report and zone matrix regenerated
+from their committed inputs, README numbers) and `docker compose config`. The FAT and benchmarks are not
 run in CI: they need the 2.75 GB URSim image, the OpenPLC and OpENer builds and about
 5 minutes of wall time; their committed outputs are what the README checks
 read.
@@ -345,7 +351,9 @@ read.
   physical I/O, drives, safety relays or robot. The E-stop is a software
   input to a soft PLC and a URScript stop; it is not a safety function and
   the stop times are not stopping-distance measurements.
-* URSim is run headless with a fixed Polyscope version; the pick/place poses
+* URSim is run headless from the `universalrobots/ursim_e-series:latest`
+  tag, which is not pinned to a digest (the local image reports URSim
+  5.26.3), so a later pull may bring a different version; the pick/place poses
   are arbitrary points, not a taught cell layout, and there is no collision
   model.
 * PostgreSQL was used instead of SQL Server / Oracle (no licence acceptance

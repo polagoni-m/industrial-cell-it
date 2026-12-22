@@ -311,6 +311,10 @@ run in CI: they need the 2.75 GB URSim image, the OpenPLC and OpENer builds and 
 5 minutes of wall time; their committed outputs are what the README checks
 read.
 
+## Docs
+
+[`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md): pipeline, the equations the code uses, design choices and where each number comes from.
+
 ## Design decisions and trade-offs
 
 * **Soft PLC in ST, not ladder**: the state machine, handshake and alarm

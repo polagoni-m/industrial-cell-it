@@ -2,7 +2,8 @@
 
 raw            stored samples of one tag in a time range
 downsample     fixed buckets (date_bin): avg / min / max / count per bucket
-latest         last stored value of every tag (DISTINCT ON)
+latest         last stored value of every tag (LATERAL index probe per tag;
+               the DISTINCT ON form is kept for the benchmark)
 time_weighted  time-weighted average of a step signal over a range
 """
 

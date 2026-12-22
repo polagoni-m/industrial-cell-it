@@ -67,6 +67,7 @@ def test_fat_report_counts_failures_and_skips(fat_report, tmp_path):
 def test_reachability_report_reproduces_committed_files(reach_report, tmp_path):
     for z in reach_report.ZONES:
         shutil.copy(ROOT / "results" / "security" / f"probe_{z}.json", tmp_path)
+    shutil.copy(ROOT / "results" / "security" / "udp_drop_counters.json", tmp_path)
     reach_report.main()
     for f in ("reachability_matrix.json", "reachability_matrix.md"):
         assert (tmp_path / f).read_text() == (ROOT / "results" / "security" / f).read_text(), f
@@ -74,8 +75,8 @@ def test_reachability_report_reproduces_committed_files(reach_report, tmp_path):
 
 def test_reachability_report_flags_violations(reach_report, tmp_path):
     def row(frm, ip, port, result, expected):
-        return {"service": f"svc{port}", "zone": "ctl", "ip": ip, "port": port, "proto": "tcp",
-                "from": frm, "result": result, "reachable": result == "open", "expected": expected}
+        return {"service": f"svc{port}", "zone": "ctl", "ip": ip, "port": port, "transport": "tcp",
+                "proto": "modbus", "from": frm, "result": result, "reachable": result == "open", "expected": expected}
 
     for z in reach_report.ZONES:
         rows = [row(z, "10.0.0.2", 502, "open" if z in ("ctl", "fld") else "timeout", z == "ctl"),
@@ -87,5 +88,6 @@ def test_reachability_report_flags_violations(reach_report, tmp_path):
     assert s["violations"] == 1 and s["violation_rows"][0]["from"] == "fld"
     assert s["blocked_by"] == {"refused": 1, "timeout": 2, "unreachable": 3}
     assert s["measured_at"] == "1970-01-01 00:00:00 UTC"
+    assert s["by_transport"] == {"tcp": 8, "udp": 0} and "udp_no_reply_ports" not in s
     md = (tmp_path / "reachability_matrix.md").read_text()
-    assert "| svc502 10.0.0.2 | ctl | 502 | tcp | drop | drop | OPEN | OPEN ! |" in md
+    assert "| svc502 10.0.0.2 | ctl | 502/tcp | modbus | drop | drop | OPEN | OPEN ! |" in md

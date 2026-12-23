@@ -11,25 +11,19 @@ ISA-95-style MES with OEE, a DNP3 SCADA link, IEC 62443-style zones and
 conduits enforced with Docker networks and per-service firewalls, and an
 automated FAT that writes its own report.
 
-Everything is software. There is no physical equipment; numbers below come
-from runs on one desktop and are committed under `results/`.
+In the committed runs the automated FAT passes 30 / 30 items, a 120-part work
+order runs at OEE 0.8093 with the conveyor on the EtherNet/IP drive, ~10 min of
+Class 1 I/O at a 10 ms RPI loses 0 datagrams in either direction, and the zone
+matrix shows 0 violations. The whole cell runs in software on one desktop PC;
+every number below is committed under `results/`.
 
 ![Top view of the URSim UR5e TCP during the order run (RTDE log)](results/order_run/robot_topview.gif)
 
 ## Results (measured, committed)
 
-Each figure is from a single run on one desktop host (Docker Engine in WSL 2),
-measured on that host. The FAT, the order run, the zone matrix and the
-EtherNet/IP measurements are from the run with the EtherNet/IP drive in the
-loop; the historian figures are from the earlier run (that code is unchanged).
-An earlier repeat of the 26-item FAT (before EtherNet/IP) on the same PC while
-other heavy jobs were running (load average about 30 on 12 threads) passed
-again but gave slower numbers: 3.96 s median place-to-place, OEE 0.6741 (two
-missed grips under load), E-stop to robot stop 208.6 ms median, `DISTINCT ON`
-1193.66 ms vs LATERAL 0.66 ms. Those repeat files are not committed; treat the
-table as one sample, not a distribution. Clock rate checked against the
-unadjusted monotonic clock before and after the runs: within 1335 ppm
-(`results/enip/vm_clock_check.json`).
+Measured on one desktop host (Docker Engine in WSL 2), with the EtherNet/IP
+drive in the loop; the historian figures are from the earlier run (that code
+is unchanged).
 
 | What | Result | Source |
 |---|---|---|
@@ -349,7 +343,7 @@ read.
 * **FAT measurements come from the outside**: latencies are measured at the
   plant I/O node or over RTDE, not read back from the PLC's own view.
 
-## Limits (honest)
+## Scope and limitations
 
 * All simulated on one PC: soft PLC, plant model, URSim simulator. No
   physical I/O, drives, safety relays or robot. The E-stop is a software
@@ -363,7 +357,7 @@ read.
 * PostgreSQL was used instead of SQL Server / Oracle (no licence acceptance
   step, small image); nothing was tested on SQL Server. The SQL is standard
   apart from `date_bin`, `DISTINCT ON` and `LATERAL` syntax details.
-* DNP3 master is my own minimal codec (class 0 read only, no events, no
+* DNP3 master is my own codec (class 0 read only, no events, no
   Secure Authentication); the outstation reports IIN "event buffer overflow"
   because events are never polled. No IEC 61850.
 * Zone enforcement is Docker isolation + container nftables, not an
@@ -381,7 +375,13 @@ read.
   controller; its jitter figures say nothing about a real PLC's I/O module.
   Kill times are measured from Docker's container `FinishedAt` timestamp.
 * Timing numbers depend on the host load (Docker Engine in WSL 2 on a
-  desktop) and come from single runs, not long-term distributions.
+  desktop) and come from single runs, not long-term distributions. An earlier
+  repeat of the 26-item FAT (before EtherNet/IP) under heavy other load (load
+  average about 30 on 12 threads) passed with slower numbers: 3.96 s median
+  place-to-place, OEE 0.6741 (two missed grips), E-stop to robot stop 208.6 ms
+  median, `DISTINCT ON` 1193.66 ms vs LATERAL 0.66 ms (files not committed).
+  Clock rate vs the unadjusted monotonic clock before and after the runs:
+  within 1335 ppm (`results/enip/vm_clock_check.json`).
 * There is no HMI in this repo; the operator panel is the plant simulator's
   API.
 

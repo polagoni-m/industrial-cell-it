@@ -13,8 +13,8 @@ automated FAT that writes its own report.
 
 In the committed runs the automated FAT passes 30 / 30 items, a 120-part work
 order runs at OEE 0.8093 with the conveyor on the EtherNet/IP drive, ~10 min of
-Class 1 I/O at a 10 ms RPI loses 0 datagrams in either direction, and the zone
-matrix shows 0 violations. The whole cell runs in software on one desktop PC;
+Class 1 I/O at a 10 ms RPI loses 0 datagrams from drive to scanner and sends the
+other direction with no sequence gaps, and the zone matrix shows 0 violations. The whole cell runs in software on one desktop PC;
 every number below is committed under `results/`.
 
 ![Top view of the URSim UR5e TCP during the order run (RTDE log)](results/order_run/robot_topview.gif)
@@ -42,7 +42,7 @@ is unchanged).
 | Historian, 1,728,000-row backfill (20 tags × 24 h × 1 Hz) | COPY at 52,619 rows/s; 1 tag × 24 h → 1-min buckets in 65.34 ms (median) | same |
 | "Latest value of every tag" on 1.73 M rows | 1.1 ms with a LATERAL index probe vs 1127.47 ms with `DISTINCT ON` (same table, same 40 result rows, median of 10 warm-cache runs each) | same |
 | DNP3 master ↔ OpenPLC outstation | 96 points per poll, round trip 0.36 ms | FAT-COM-01 |
-| EtherNet/IP Class 1 I/O, scanner ↔ drive, RPI 10 ms, ~10 min during the 120-part order (wire, tcpdump) | O→T 59,895 datagrams, T→O 59,898; **0 lost** by sequence number in both directions; interval p50 / p99 / max: O→T 10.00 / 10.10 / 30.15 ms, T→O 10.00 / 11.04 / 30.93 ms (5 intervals above 15 ms in each direction, none with a missing sequence number) | `results/enip/rpi_run.json` |
+| EtherNet/IP Class 1 I/O, scanner ↔ drive, RPI 10 ms, ~10 min during the 120-part order (wire, tcpdump) | O→T 59,895 datagrams, T→O 59,898; **0 lost** T→O by sequence number, and O→T was sent with no gaps (the capture runs on the PLC side, which sends O→T); interval p50 / p99 / max: O→T 10.00 / 10.10 / 30.15 ms, T→O 10.00 / 11.04 / 30.93 ms (5 intervals above 15 ms in each direction, none with a missing sequence number) | `results/enip/rpi_run.json` |
 | Same run, scanner's own view (monotonic clock) | 60,348 T→O packets, 0 lost, 0 timeouts; T→O interval std 0.28 ms, max 30.93 ms | same |
 | Drive adapter killed while the conveyor runs (5 repeats) | scanner timeout median 154.2 ms after the kill (limit 160 ms = RPI × 16; T→O silence when it fired 162.88-164.11 ms, the clock starts at the last packet, a few ms before Docker records the kill); PLC FAULTED with ENIP_COMM_LOST median 172.6 ms; conveyor run output off median 175.9 ms, max 182.3 ms; drive restart → new Forward Open median 1653.4 ms | `results/enip/kill_test.json` |
 | EtherNet/IP FAT items | Forward Open round trip 0.311 ms; speed reference 450 mm/s → drive actual 450 mm/s → belt 449.9 mm/s; 5 wrong Forward Opens / writes rejected with the expected CIP status | FAT-EIP-01..04 |
